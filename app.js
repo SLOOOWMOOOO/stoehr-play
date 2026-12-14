@@ -343,7 +343,7 @@ const yt={
    m.innerHTML=this.grid(list,(CATS.find(c=>c[0]===view)||[])[1]);
   }catch(e){m.innerHTML=`<p class="muted">YouTube konnte nicht geladen werden: ${esc(e.message)}</p>`}
  },
- async loadMore(){if(!this.more)return;const b=$('#ytMoreBtn');b.textContent='Lade …';const fn=this.more;const v=await fn().catch(()=>[]);const g=document.querySelector('#ytMain .vids:last-of-type');if(g)g.insertAdjacentHTML('beforeend',v.map(card).join(''));b.parentElement.outerHTML=this.moreBtn()}
+ async loadMore(){if(!this.more)return;const b=$('#ytMoreBtn');b.textContent='Lade …';const fn=this.more;const v=await fn().catch(()=>[]);const gs=document.querySelectorAll('#ytMain .vids'),g=gs[gs.length-1];if(g)g.insertAdjacentHTML('beforeend',v.map(card).join(''));b.parentElement.outerHTML=this.moreBtn()}
 };
 function decode(s){const t=document.createElement('textarea');t.innerHTML=s||'';return t.value}
 function fmt(t){t=Math.floor(t);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')}
