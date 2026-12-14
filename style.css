@@ -153,3 +153,22 @@ body.kino nav{display:none}
 .stage .kx svg{color:#fff}
 .chhead{grid-column:1/-1;margin:10px 4px 0;font-size:14px;color:var(--mute)}
 a.ch{color:inherit;text-decoration:none}
+/* YouTube-Oberfläche */
+#v-yt{padding-top:24px}
+.chips button.on{background:var(--acc);color:#fff}
+.chips{overflow-x:auto;flex-wrap:nowrap;padding:6px 4px 10px}
+.chips button{flex:none}
+.vid{cursor:pointer}
+.vid .dur{position:absolute;right:8px;bottom:10px;background:rgba(0,0,0,.78);color:#fff;font-style:normal;font-size:12px;font-weight:600;padding:3px 7px;border-radius:8px}
+.vid .dur.live{background:#e62117}
+.vid span a,#ytSub a{color:inherit;text-decoration:none}
+.vid span a:hover,#ytSub a:hover{color:var(--acc)}
+.ytmore{margin-bottom:10px}
+.morebox{display:flex;justify-content:center;margin:26px 0}
+.chhero{display:flex;align-items:center;gap:22px;padding:22px 26px;margin-bottom:10px;flex-wrap:wrap}
+.chhero img{width:88px;height:88px;border-radius:50%;object-fit:cover}
+.chhero div{flex:1;min-width:160px}.chhero h3{margin:0 0 4px;font-size:26px}
+.chgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
+.chcard{display:grid;justify-items:center;gap:10px;padding:18px;text-align:center}
+.chcard img{width:84px;height:84px;border-radius:50%;object-fit:cover}
+.chcard b{font-size:15px;line-height:1.25}
