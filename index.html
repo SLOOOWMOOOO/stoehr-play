@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="lib/leaflet.css">
 <link rel="stylesheet" href="style.css?v=12">
-<link rel="stylesheet" href="arcade.css?v=4">
+<link rel="stylesheet" href="arcade.css?v=5">
 <link rel="stylesheet" href="memory.css?v=1">
 </head>
 <body>
@@ -123,6 +123,10 @@
   <section class="view" id="v-games">
     <h2>Spiele</h2>
     <div class="game-shelf">
+      <button class="game-cover neu" data-open="mahjong">
+        <canvas width="840" height="460" aria-hidden="true"></canvas><em></em>
+        <span><b>Mahjong</b><small>5 Welten · 60 Level</small></span><i>▶</i>
+      </button>
       <button class="game-cover neu" data-open="memory">
         <canvas width="840" height="460" aria-hidden="true"></canvas><em></em>
         <span><b>Memory</b><small>5 Welten · 100 Level</small></span><i>▶</i>
@@ -148,6 +152,12 @@
         <div id="memory-field" hidden>
           <div id="memory-board" role="group" aria-label="Spielkarten"></div>
           <div id="memory-footer"></div>
+        </div>
+        <div id="mahjong-tools" hidden>
+          <button data-tool="undo">Zurück</button>
+          <button data-tool="hint">Tipp <small>+5 s</small></button>
+          <button data-tool="shuffle">Mischen <small>+15 s</small></button>
+          <button data-tool="zoom" aria-label="Zoom wechseln" aria-pressed="false">Zoom</button>
         </div>
         <div id="game-stats"></div>
         <div id="game-sheet">
@@ -179,10 +189,11 @@
 <script src="lib/hls.min.js"></script>
 <script src="lib/leaflet.js"></script>
 <script src="charging.js?v=11"></script>
+<script src="mahjong.js?v=1"></script>
 <script src="memory.js?v=1"></script>
 <script src="drive.js?v=2"></script>
 <script src="golf.js?v=3"></script>
-<script src="arcade.js?v=4"></script>
-<script src="app.js?v=13"></script>
+<script src="arcade.js?v=5"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>

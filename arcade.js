@@ -1,7 +1,7 @@
 (() => {
   const el = id => document.getElementById(id);
   const arena = el('arena'), canvas = el('action'), ctx = canvas.getContext('2d');
-  const games = {memory:window.PicturePairs,drive:window.SunsetSprint,golf:window.LagoonGolf};
+  const games = {mahjong:window.JadeMahjong,memory:window.PicturePairs,drive:window.SunsetSprint,golf:window.LagoonGolf};
   const sheet = el('game-sheet'), picker = el('stage-picker');
   let prize=null;
   let kind, game, run, index, mode='closed', width, height, last, frame, pointer;
@@ -73,11 +73,12 @@
     if(motor)motor.gain.gain.setTargetAtTime(0,audio.currentTime,.025);
     el('versus').hidden=state!=='pick';
     el('memory-field').hidden=true;
+    el('mahjong-tools').hidden=true;
     el('memory-prize').hidden=true;
     el('memory-album').hidden=state!=='album';
     el('open-album').hidden=kind!=='memory'||state!=='pick';
     el('world-map').hidden=!game.chapters||state!=='pick';
-    el('world-map').textContent=kind==='memory'?'Welten':'Alle Kapitel';
+    el('world-map').textContent=kind!=='golf'?'Welten':'Alle Kapitel';
     el('world-list').hidden=state!=='map';
     el('game-info').hidden=state==='map'||state==='album';
     el('game-stats').hidden=true;
@@ -154,7 +155,7 @@
   }
   function chapterMap(){
     const current=index;
-    panel('map',kind==='memory'?'Memory · 100 Level':'Lagoon Golf · 112 Bahnen',kind==='memory'?'Welten':'Kapitel','', 'Zurück zu '+run.chapter.name,()=>choose(current));
+    panel('map',kind!=='golf'?game.name+' · '+game.levels.length+' Level':'Lagoon Golf · 112 Bahnen',kind!=='golf'?'Welten':'Kapitel','', 'Zurück zu '+run.chapter.name,()=>choose(current));
     el('game-levels').hidden=el('game-again').hidden=true;
     const list=el('world-list');
     list.replaceChildren();
@@ -167,7 +168,7 @@
       }
       b.disabled=world.start>0&&!record(world.start-1);
       title.textContent=world.name;
-      detail.textContent=world.difficulty+' · '+completed+'/'+world.count+(kind==='memory'?' Level':' Bahnen');
+      detail.textContent=world.difficulty+' · '+completed+'/'+world.count+(kind!=='golf'?' Level':' Bahnen');
       status.textContent=b.disabled?'Gesperrt':'★ '+stars+'/'+world.count*3;
       b.setAttribute('aria-current',run.chapter===world);
       b.style.setProperty('--image','url("art/'+(world.art||world.name.toLowerCase())+'.jpg")');
@@ -208,7 +209,7 @@
     }
     panel('pick',caption,name,
       game.guide(run)+(best?' Bestwert: '+game.format(best.score)+'.':''),
-      duel?'Spieler 1 starten':kind==='drive'?'Rennen starten':kind==='memory'?'Aufdecken':'Abschlag',start);
+      duel?'Spieler 1 starten':kind==='drive'?'Rennen starten':kind==='memory'?'Aufdecken':kind==='mahjong'?'Spielen':'Abschlag',start);
     const garage = el('garage');
     garage.replaceChildren();
     if (game.cars) {
@@ -299,7 +300,16 @@
     paint();
     frame=requestAnimationFrame(tick);
   }
+  const zoomButton=el('mahjong-tools').querySelector('[data-tool=zoom]');
+  for(const button of el('mahjong-tools').children)button.onclick=()=>{
+    if(mode!=='active'||kind!=='mahjong')return;
+    game.action(run,button.dataset.tool);
+    zoomButton.setAttribute('aria-pressed',run.zoom>1);
+    paint();
+  };
   function start() {
+    el('mahjong-tools').hidden=kind!=='mahjong';
+    zoomButton.setAttribute('aria-pressed',run.zoom>1);
     mode = 'active';
     accumulator=0;
     el('memory-field').hidden=kind!=='memory';
@@ -367,7 +377,7 @@
     script.src=document.querySelector('script[src^="'+id+'.js"]').src;
     script.onload=script.onerror=()=>{
       button.disabled=false;
-      games[id]={memory:window.PicturePairs,drive:window.SunsetSprint,golf:window.LagoonGolf}[id];
+      games[id]={mahjong:window.JadeMahjong,memory:window.PicturePairs,drive:window.SunsetSprint,golf:window.LagoonGolf}[id];
       renderCovers();
       if(openOnSuccess&&games[id]&&mode==='closed'&&button.offsetWidth)button.click();
     };
