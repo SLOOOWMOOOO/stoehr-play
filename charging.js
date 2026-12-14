@@ -4,9 +4,22 @@
   let map, markers, position, sites, loading = false;
   const normalize = s => s.trim().toLowerCase().replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 
-  function describe(site) {
-    return site.ports.filter(([kw])=>kw>=+power.value)
-      .map(([kw,n]) => n+' × '+(kw ? kw.toLocaleString('de-DE')+' kW' : 'kW unbekannt')).join(' · ');
+  const speedClass = kw => kw < 50 ? 0 : kw <= 150 ? 1 : 2;
+  const zoomMinimum = () => map.getZoom() <= 11 ? 50 : 0;
+  const minimum = () => Math.max(+power.value, zoomMinimum());
+  const portLabel = ([kw,n]) => n+' × '+(kw ? kw.toLocaleString('de-DE')+' kW' : 'kW unbekannt');
+
+  function ratings(site) {
+    const list = document.createElement('span');
+    list.className = 'ratings';
+    for (const port of site.ports) {
+      if (port[0] < minimum()) continue;
+      const item = document.createElement('span');
+      item.style.setProperty('--rating', ['var(--slow)','var(--fast)','var(--ultra)'][speedClass(port[0])]);
+      item.textContent = portLabel(port);
+      list.append(item);
+    }
+    return list;
   }
 
   const favoriteButton = get('favorites'), locate = get('locate'), geoStatus = get('geo-status');
@@ -62,7 +75,7 @@
     actions.className = 'map-actions';
     actions.append(routeLink(site),favoriteControl(site));
     const coords = site.id;
-    box.append(label, describe(site), actions);
+    box.append(label, ratings(site), actions);
     if (navigator.share) {
       const share = document.createElement('button');
       share.textContent = 'Teilen';
@@ -105,7 +118,7 @@
   function addMarker(group) {
     const first = group.sites[0], many = group.sites.length > 1;
     const point = group.point;
-    const title = many ? group.sites.length+' Standorte' : first.name+' · '+describe(first);
+    const title = many ? group.sites.length+' Standorte' : first.name+' · '+first.ports.filter(([kw])=>kw>=minimum()).map(portLabel).join(' · ');
     L.marker(point, {icon:pin(group.bins,group.starred),title,alt:title,zIndexOffset:group.starred?800:0})
       .addTo(markers).on('click', () => {
         follow(false);
@@ -123,7 +136,8 @@
   function render() {
     if (!sites || !get('map').offsetWidth) return;
     markers.clearLayers();
-    const brand = operator.value, min = +power.value;
+    const brand = operator.value, min = minimum();
+    get('zoom-note').hidden = min <= +power.value;
     const bounds = map.getBounds(), center = map.getCenter(), groups = new Map(), locations = new Map();
     let count = 0;
     for (const site of sites) {
@@ -150,7 +164,7 @@
       group.starred ||= starred;
       for (const [kw,n] of site.ports) {
         if (kw < min) continue;
-        group.bins[kw<50 ? 0 : kw<=150 ? 1 : 2] += n;
+        group.bins[speedClass(kw)] += n;
         count += n;
       }
     }
@@ -167,7 +181,7 @@
       row.className = 'site-row';
       title.textContent = (saved.has(site.id)?'★ ':'')+site.name;
       distance.textContent = (site.distance/1000).toLocaleString('de-DE',{maximumFractionDigits:1})+' km zur Mitte';
-      info.append(title, describe(site), distance);
+      info.append(title, ratings(site), distance);
       info.onclick = () => select(site);
       row.append(info,routeLink(site));
       results.append(row);
@@ -281,6 +295,7 @@
         attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
       }).addTo(map);
       markers = L.layerGroup().addTo(map);
+      map.on('zoomstart',()=>map.closePopup());
       map.on('moveend', render);
       map.on('dragstart',()=>follow(false));
       [11,22,50,100,150,250,300,350,400].forEach(n=>power.add(new Option('Ab '+n+' kW',n)));

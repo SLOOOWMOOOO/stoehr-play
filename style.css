@@ -374,3 +374,7 @@ nav button{white-space:nowrap}
 .live-dot.stale:after{display:none}
 #map .leaflet-popup-content .destination{overflow-wrap:anywhere}
 #map .leaflet-popup-content .map-actions button{white-space:normal}
+.ratings{display:flex;flex-wrap:wrap;gap:4px 12px}
+.ratings span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.ratings span::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--rating);box-shadow:inset 0 2px 3px #fff6}
+#zoom-note{font-size:13px;color:var(--map-blue);margin-top:-6px}
