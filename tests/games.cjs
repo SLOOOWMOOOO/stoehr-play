@@ -42,13 +42,30 @@ const gestures=[
   [[40.0538, -175.487], [45.9877, 201.4851]],
   [[128.8546, -161.5785]],
 ];
-assert.equal(gestures.length,golf.levels.length);
+assert.equal(gestures.length,golf.chapters[0].count);
+assert.equal(golf.levels.length,112);
+assert.equal(new Set(golf.levels).size,112);
 for(const [i,shots] of gestures.entries()){
   const s=golf.create(i,silent);
   let result;
   for(const [x,y] of shots)result=putt(s,x,y);
   assert.equal(result?.stars,3,golf.levels[i]);
   assert.equal(result.score,shots.length);
+}
+
+// Each fixture is a sequence of [wait in ticks, horizontal drag, vertical drag].
+const paths=require('./golf-paths.json');
+assert.equal(paths.length,100);
+for(const [n,path] of paths.entries()){
+  const i=n+gestures.length,s=golf.create(i,silent);
+  assert.equal(s.number,i-s.chapter.start+1);
+  let result;
+  for(const [wait,dx,dy] of path){
+    for(let t=0;t<wait;t++)golf.step(s,dt);
+    result=putt(s,dx,dy);
+  }
+  assert.equal(result?.stars,3,golf.levels[i]);
+  assert.equal(s.collected,(1<<s.gems.length)-1);
 }
 
 for(const [i,name] of drive.levels.entries()){
@@ -63,4 +80,4 @@ for(const [i,name] of drive.levels.entries()){
   assert.ok(result.trace.length>=2*Math.floor(s.length/10));
   assert.ok(result.trace.every(Number.isFinite));
 }
-console.log('Roll distance, sand, 12 golf courses and 6 races passed.');
+console.log('Roll distance, sand, 112 golf courses and 6 races passed.');

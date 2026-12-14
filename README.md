@@ -26,7 +26,19 @@ Der Import berücksichtigt den Status „In Betrieb“, verwirft Koordinaten au�
 
 **Sunset Sprint** hat sechs Zeitrennen. Auf dem Spielfeld den Finger nach links oder rechts bewegen oder die Pfeiltasten verwenden. Die Fahrzeuge beschleunigen automatisch. Türkise Felder und knappes Überholen aktivieren den Turbo. Nach einer neuen Bestzeit fährt im Solomodus ein durchscheinendes Fahrzeug die gespeicherte Linie nach. Die Anzeige vergleicht die Zeit alle zehn Meter. Kontakt mit dem Verkehr kostet Tempo und eine Sekunde. Coral und Glacier sind sofort wählbar. Fünf Rennsterne schalten Volt frei.
 
-**Lagoon Golf** bietet zwölf Bahnen. An einer beliebigen Stelle in Schlagrichtung ziehen und loslassen. Die Länge bestimmt die Stärke. Die Punkte zeigen die berechnete Bahn, der Ring den erwarteten Endpunkt. Gelb bedeutet Treffer und Rot Wasser. Zum Abbrechen vor dem Loslassen zum Ausgangspunkt zurückziehen. Sand bremst, Wasser setzt den Ball zurück und lila Portale verbinden getrennte Abschnitte. Wer Par erreicht oder unterbietet, erhält drei Sterne.
+**Lagoon Golf** bietet 112 Bahnen in fünf Kapiteln. Über „Alle Kapitel“ gelangst du zur Übersicht. Jede abgeschlossene Bahn öffnet die nächste. Nach der letzten Bahn eines Kapitels wird das nächste freigeschaltet. Die ersten zwölf Bahnen behalten ihre bisherigen Spielstände.
+
+| Kapitel | Schwierigkeit | Bahnen | Besonderheiten |
+| --- | --- | ---: | --- |
+| Lagoon | Easy | 12 | Banden, Wasser und Portale |
+| Desert | Medium-Easy | 25 | Sand, Dreharme und bewegliche Plattformen |
+| Winter | Medium | 25 | Weniger Rollwiderstand und glatte Eisflächen |
+| Jungle | Medium-Hard | 25 | Kristalle, Puffer und enge Durchgänge |
+| Space | Hard | 25 | Gravitationsfelder, bewegte Ziele und kombinierte Hindernisse |
+
+An einer beliebigen Stelle in Schlagrichtung ziehen und loslassen. Die Länge bestimmt die Stärke. Die Punkte zeigen die berechnete Bahn, der Ring den erwarteten Endpunkt. Gelb bedeutet Treffer und Rot Wasser. Zum Abbrechen vor dem Loslassen zum Ausgangspunkt zurückziehen. Sand bremst, Wasser setzt den Ball zurück und lila Portale verbinden getrennte Abschnitte. Wer Par erreicht oder unterbietet, erhält drei Sterne. Plattformen tragen den Ball über Wasser oder durch den Weltraum. Wenn ein Schloss am Loch erscheint, müssen zuerst alle goldenen Kristalle der Bahn eingesammelt werden.
+
+Mit `node tests/games.cjs` lassen sich die Referenzschläge für alle 112 Bahnen und die sechs Rennen ohne Browser überprüfen. Für die neuen Bahnen enthält `tests/golf-paths.json` je Schlag die Wartezeit in Simulationsschritten (1/120 Sekunde) und die beiden Komponenten der Ziehbewegung.
 
 Im Modus **Duell zu zweit** spielt ihr nacheinander dieselbe Bahn oder Strecke am selben Gerät. Die niedrigere Schlagzahl oder die schnellere Zeit gewinnt.
 

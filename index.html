@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="lib/leaflet.css">
 <link rel="stylesheet" href="style.css?v=11">
-<link rel="stylesheet" href="arcade.css?v=2">
+<link rel="stylesheet" href="arcade.css?v=3">
 </head>
 <body>
 
@@ -128,7 +128,7 @@
       </button>
       <button class="game-cover neu" data-open="golf">
         <canvas width="840" height="460" aria-hidden="true"></canvas><em></em>
-        <span><b>Lagoon Golf</b><small>Minigolf · 12 Bahnen</small></span><i>▶</i>
+        <span><b>Lagoon Golf</b><small>5 Kapitel · 112 Bahnen</small></span><i>▶</i>
       </button>
     </div>
     <details id="short-games"><summary>Kurzspiele · Paare finden & Lichtfolge</summary>
@@ -159,6 +159,8 @@
             <small id="game-kicker"></small>
             <h2 id="game-title"></h2>
             <div id="versus"><button>Solo</button><button>Duell zu zweit</button></div>
+            <button id="world-map" hidden>Alle Kapitel</button>
+            <div id="world-list" hidden></div>
             <p id="game-info"></p>
             <div id="stage-picker"></div>
             <div id="garage" aria-label="Fahrzeug wählen"></div>
@@ -180,8 +182,8 @@
 <script src="charging.js?v=11"></script>
 <script src="games.js"></script>
 <script src="drive.js?v=2"></script>
-<script src="golf.js?v=2"></script>
-<script src="arcade.js?v=2"></script>
+<script src="golf.js?v=3"></script>
+<script src="arcade.js?v=3"></script>
 <script src="app.js?v=12"></script>
 </body>
 </html>
