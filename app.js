@@ -12,6 +12,7 @@ const I={
  pause:'<path d="M8 5v14M16 5v14"/>',
  play:'<path d="M7 4v16l13-8z" fill="currentColor"/>',
  ear:'<path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="2" y="14" width="5" height="7" rx="2"/><rect x="17" y="14" width="5" height="7" rx="2"/>',
+ close:'<path d="M6 6l12 12M18 6 6 18"/>',
  eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'
 };
 const ic=n=>`<svg viewBox="0 0 24 24">${I[n]}</svg>`;
@@ -88,8 +89,37 @@ const CH=[
  {id:'swr',n:'SWR BW',s:'SWR',c:'#e2001a',g:'Regional',u:['https://swrbwd-hls.akamaized.net/hls/live/2018672/swrbwd/master.m3u8']},
  {id:'mdr',n:'MDR Sachsen',s:'MDR',c:'#0059a6',g:'Regional',u:['https://mdrtvsnhls.akamaized.net/hls/live/2016928/mdrtvsn/index.m3u8']},
  {id:'rbb',n:'rbb Berlin',s:'rbb',c:'#e31d1a',g:'Regional',u:['https://rbb-hls-berlin.akamaized.net/hls/live/2017824/rbb_berlin/index.m3u8']},
+ {id:'welt',n:'WELT',s:'WELT',c:'#0b2a4a',g:'Nachrichten · YouTube',yt:'UCZMsvbAhhRblVGXmEXW8TSA'},
  {id:'dw',n:'DW English',s:'DW',c:'#05a6e6',g:'International',u:['https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/master.m3u8']}
 ];
+
+const EXT=[
+ {n:'ProSieben',s:'P7',c:'#e3001b',g:'bei Joyn, kostenlos',u:'https://www.joyn.de/live-tv'},
+ {n:'SAT.1',s:'SAT1',c:'#0d6bbf',g:'bei Joyn, kostenlos',u:'https://www.joyn.de/live-tv'},
+ {n:'Kabel eins',s:'k1',c:'#2a2a2a',g:'bei Joyn, kostenlos',u:'https://www.joyn.de/live-tv'},
+ {n:'RTL',s:'RTL',c:'#1a1a1a',g:'bei RTL+, Abo nötig',u:'https://plus.rtl.de/'},
+ {n:'VOX',s:'VOX',c:'#c8102e',g:'bei RTL+, Abo nötig',u:'https://plus.rtl.de/'},
+ {n:'ntv',s:'ntv',c:'#d4001a',g:'bei RTL+, Abo nötig',u:'https://plus.rtl.de/'}
+];
+/* Vollbild: Kino-Modus per CSS (geht überall, auch im Tesla) + echtes Vollbild, wo der Browser es kann */
+const kino={
+ on:null,
+ kx(stage){if(!stage.querySelector('.kx')){const b=document.createElement('button');b.className='kx';b.setAttribute('aria-label','Vollbild beenden');b.innerHTML=ic('close');b.onclick=e=>{e.stopPropagation();kino.exit()};stage.appendChild(b)}},
+ enter(stage){
+  this.kx(stage);this.on=stage;stage.classList.add('kino');document.body.classList.add('kino');
+  const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;
+  if(f){try{const p=f.call(d);if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+ },
+ exit(){
+  if(this.on){this.on.classList.remove('kino');this.on=null}
+  document.body.classList.remove('kino');
+  const x=document.exitFullscreen||document.webkitExitFullscreen;
+  if((document.fullscreenElement||document.webkitFullscreenElement)&&x){try{const p=x.call(document);if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+ },
+ toggle(stage){this.on?this.exit():this.enter(stage)}
+};
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement)&&kino.on)kino.exit()}));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&kino.on)kino.exit()});
 
 const tv={
  ch:null,mode:'video',el:null,hls:null,userPause:false,urlIx:0,switching:false,
@@ -97,18 +127,19 @@ const tv={
  ui(){
   $('#tvMode').innerHTML=this.mode==='video'?ic('ear')+'<span>Nur Ton</span>':ic('eye')+'<span>Bild an</span>';
   $('#tvMode').classList.toggle('on',this.mode==='audio');
+  $('#tvMode').hidden=!!(this.ch&&this.ch.yt);$('#tvPlay').hidden=!!(this.ch&&this.ch.yt);
   const playing=this.el&&!this.el.paused;
   $('#tvPlay').innerHTML=ic(playing?'pause':'play');$('#tvPlay').setAttribute('aria-label',playing?'Pause':'Abspielen');
   document.querySelectorAll('.ch').forEach(b=>b.classList.toggle('act',this.ch&&b.dataset.ch===this.ch.id));
   $('#tvTitle').textContent=this.ch?this.ch.n:'Kein Sender';
-  $('#tvSub').textContent=!this.ch?'Video im Stand, Ton auch während der Fahrt':this.mode==='audio'?'Nur Ton, spart Daten und läuft während der Fahrt':'Live';
+  $('#tvSub').textContent=this.ch&&this.ch.yt?'Live über YouTube':!this.ch?'Video im Stand, Ton auch während der Fahrt':this.mode==='audio'?'Nur Ton, spart Daten und läuft während der Fahrt':'Live';
   home();
  },
  teardown(){
   if(this.hls){try{this.hls.destroy()}catch(e){}this.hls=null}
   if(this.el){this.el.onpause=null;try{this.el.pause();this.el.removeAttribute('src');this.el.load()}catch(e){}this.el.remove();this.el=null}
  },
- stop(){this.teardown();this.ch=null;$('#tvStage').innerHTML='<div class="empty">Wähle einen Sender.</div>';this.note('');this.ui()},
+ stop(){if(kino.on===$('#tvStage'))kino.exit();this.teardown();this.ch=null;$('#tvStage').innerHTML='<div class="empty">Wähle einen Sender.</div>';this.note('');this.ui()},
  start(ch,mode){
   yt.close();
   this.teardown();this.ch=ch;this.mode=mode||this.mode;this.userPause=false;this.urlIx=0;
@@ -116,8 +147,13 @@ const tv={
   this.load();
  },
  load(){
-  const ch=this.ch,url=ch.u[this.urlIx],audio=this.mode==='audio';
-  const st=$('#tvStage');
+  const ch=this.ch,st=$('#tvStage');
+  if(ch.yt){
+   this.mode='video';
+   st.innerHTML=`<iframe allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen src="https://www.youtube-nocookie.com/embed/live_stream?channel=${encodeURIComponent(ch.yt)}&autoplay=1&playsinline=1&rel=0"></iframe>`;
+   kino.kx(st);this.note('Dieser Sender kommt über YouTube. Hier gibt es keinen Nur-Ton-Modus, während der Fahrt stoppt er.');this.ui();return;
+  }
+  const url=ch.u[this.urlIx],audio=this.mode==='audio';
   st.innerHTML=audio?`<div class="audio"><div class="wave"><i></i><i></i><i></i><i></i><i></i></div><b>${esc(ch.n)}</b><span>Nur Ton. Das Bild ist aus, damit es auch während der Fahrt weiterläuft.</span></div>`:'';
   const el=document.createElement(audio?'audio':'video');
   el.playsInline=true;el.setAttribute('playsinline','');el.autoplay=true;el.preload='auto';
@@ -156,9 +192,10 @@ const tv={
     this.note('Das Bild wurde gestoppt, vermutlich weil das Auto fährt. Der Ton läuft weiter. Im Stand: „Bild an“ tippen.')},400);
   }
  },
- toggleMode(){if(!this.ch)return;this.mode=this.mode==='video'?'audio':'video';this.userPause=false;this.note('');this.teardown();this.load()},
+ toggleMode(){if(!this.ch||this.ch.yt)return;this.mode=this.mode==='video'?'audio':'video';this.userPause=false;this.note('');this.teardown();this.load()},
  togglePlay(){
   if(!this.ch){const c=CH.find(c=>c.id===lstore.get('sp-tv-last'))||CH[0];this.start(c);return}
+  if(this.ch.yt)return;
   if(!this.el){this.load();return}
   if(this.el.paused){this.userPause=false;this.note('');
    if(this.hls){try{this.hls.startLoad()}catch(e){}}
@@ -167,11 +204,12 @@ const tv={
   this.ui();
  }
 };
-$('#tvList').innerHTML=CH.map(c=>`<button class="ch" data-ch="${c.id}"><span class="logo" style="background:${c.c}">${esc(c.s)}</span><div><b>${esc(c.n)}</b><span>${esc(c.g)}</span></div></button>`).join('');
+$('#tvList').innerHTML=CH.map(c=>`<button class="ch" data-ch="${c.id}"><span class="logo" style="background:${c.c}">${esc(c.s)}</span><div><b>${esc(c.n)}</b><span>${esc(c.g)}</span></div></button>`).join('')+`<p class="chhead">Privatsender öffnen sich in der offiziellen App-Seite</p>`+EXT.map(c=>`<a class="ch ext" href="${c.u}" target="_blank" rel="noopener"><span class="logo" style="background:${c.c}">${esc(c.s)}</span><div><b>${esc(c.n)} ↗</b><span>${esc(c.g)}</span></div></a>`).join('');
 $('#tvList').onclick=e=>{const b=e.target.closest('.ch');if(b)tv.start(CH.find(c=>c.id===b.dataset.ch))};
 $('#tvMode').onclick=()=>tv.toggleMode();
 $('#tvPlay').onclick=()=>tv.togglePlay();
-$('#tvFull').onclick=()=>{const s=$('#tvStage');const f=s.requestFullscreen||s.webkitRequestFullscreen;if(f)f.call(s).catch?.(()=>{})};
+$('#tvFull').onclick=()=>{if(!tv.ch){tv.togglePlay()}kino.toggle($('#tvStage'))};
+$('#tvStage').addEventListener('dblclick',()=>{if(tv.ch)kino.toggle($('#tvStage'))});
 
 /* ---------- YouTube ---------- */
 const yt={
@@ -194,12 +232,12 @@ const yt={
   const start=old&&old.dur&&old.t<old.dur-15?Math.floor(old.t):0;
   this.cur={id:v.id,title:v.title||old?.title||'YouTube-Video',ch:v.ch||old?.ch||'',t:start,dur:old?.dur||0};
   this.remember();
-  $('#ytPlayer').classList.add('show');$('#ytNote').classList.remove('show');
+  $('#ytPlayer').classList.add('show');kino.kx($('#ytStage'));$('#ytNote').classList.remove('show');
   $('#ytTitle').textContent=this.cur.title;$('#ytSub').textContent=this.cur.ch+(start?` · weiter ab ${fmt(start)}`:'');
   scrollTo({top:0,behavior:'smooth'});
   try{await this.api()}catch(e){$('#ytFrame').outerHTML='<div class="empty" id="ytFrame">YouTube konnte nicht geladen werden. Bitte Internetverbindung prüfen.</div>';return}
   if(this.player){this.player.loadVideoById({videoId:v.id,startSeconds:start});return}
-  $('#ytStage').innerHTML='<div id="ytFrame"></div>';
+  $('#ytStage').innerHTML='<div id="ytFrame"></div>';kino.kx($('#ytStage'));
   this.player=new YT.Player('ytFrame',{videoId:v.id,host:'https://www.youtube-nocookie.com',
    playerVars:{autoplay:1,playsinline:1,rel:0,modestbranding:1,start,hl:'de'},
    events:{
@@ -223,6 +261,7 @@ const yt={
   if(!this.cur&&!this.player)return;
   this.tick();clearInterval(this.timer);
   if(this.player){try{this.player.destroy()}catch(e){}this.player=null}
+  if(kino.on===$('#ytStage'))kino.exit();
   this.cur=null;$('#ytStage').innerHTML='<div id="ytFrame"></div>';$('#ytPlayer').classList.remove('show');
  },
  async search(q,chart){
@@ -269,6 +308,7 @@ $('#ytForm').onsubmit=e=>{e.preventDefault();const q=$('#ytQ').value;if(!q.trim(
 $('#ytChips').onclick=e=>{const b=e.target.closest('[data-cat]');if(b)yt.search('',b.dataset.cat)};
 document.addEventListener('click',e=>{const b=e.target.closest('.vid');if(b)yt.open({id:b.dataset.v,title:b.dataset.t,ch:b.dataset.c})});
 $('#ytClose').onclick=()=>yt.close();
+$('#ytFull').onclick=()=>kino.toggle($('#ytStage'));
 renderSetup();renderHist();
 if(yt.key())yt.search('','');
 
