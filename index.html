@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stoehr Play</title>
+<meta name="claude:search" content="Eine persönliche Entertainment-Startseite für das Auto-Display und den Laptop, geschützt mit einer PIN-Tastatur. Große Touch-Kacheln führen zu YouTube mit Suche und Weiterschauen, Live-TV mit deutschen Sendern und Nur-Ton-Modus, einer Ladesäulen-Karte und Spielen. Neumorphes Design mit abgerundeten Karten, Lachs-Akzent, schwebender Pill-Tabbar sowie hellem und dunklem Modus, ähnlich einem Infotainment-Launcher.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="lock">
+  <div class="lockbox">
+    <div class="brand">
+      <div class="av">DS</div>
+      <h1>Stoehr Play</h1>
+      <p>Bitte PIN eingeben, um dein Entertainment zu entsperren.</p>
+      <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+      <div class="msg" id="msg" aria-live="polite"></div>
+    </div>
+    <div class="pad" id="pad"></div>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <div class="av">DS</div>
+    <div class="hello"><b id="greet">Hallo</b><span id="sub">Bereit für die Fahrt</span></div>
+    <div class="tools">
+      <button id="theme" aria-label="Hell oder dunkel"></button>
+      <button id="lockbtn" aria-label="Sperren"></button>
+    </div>
+  </header>
+
+  <section class="view act" id="v-home">
+    <h2>Übersicht</h2>
+    <div class="hero">
+      <div class="now neu">
+        <div>
+          <div class="time" id="clock">--:--</div>
+          <div class="date" id="date"></div>
+        </div>
+        <div class="row">
+          <div class="chip in"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Live-TV mit Ton-Modus</div>
+          <div class="chip in"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>Für den Beifahrer</div>
+        </div>
+        <svg class="road" viewBox="0 0 340 200" aria-hidden="true" style="stroke-width:0">
+          <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" style="stop-color:var(--acc);stop-opacity:0"/><stop offset="1" style="stop-color:var(--acc);stop-opacity:.55"/></linearGradient></defs>
+          <path d="M0 190 C120 180 180 120 340 40" stroke="url(#g)" stroke-width="44" fill="none"/>
+          <path d="M0 190 C120 180 180 120 340 40" style="stroke:var(--bg)" stroke-width="3" stroke-dasharray="14 14" fill="none" opacity=".7"/>
+        </svg>
+      </div>
+      <div class="feat neu" id="feat">
+        <h3><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4" fill="currentColor" stroke="none"/><path d="m10 9 5 3-5 3z" fill="#fff" stroke="none"/></svg>Weiterschauen</h3>
+        <p id="featTxt">Noch nichts angesehen. Starte mit YouTube oder Live-TV.</p>
+        <div class="screen in" id="featScreen">Kein Verlauf</div>
+        <button class="cta" id="featBtn" data-go="yt"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>Zu YouTube</button>
+      </div>
+    </div>
+    <div class="grid" id="tiles"></div>
+  </section>
+
+  <section class="view" id="v-yt">
+    <h2>YouTube</h2>
+    <div class="ytwrap neu player" id="ytPlayer">
+      <div class="stage" id="ytStage"><div id="ytFrame"></div></div>
+      <div class="note in" id="ytNote"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.5"/></svg><span>Video pausiert, vermutlich weil das Auto fährt. Die Stelle ist gemerkt, im Stand geht es dort weiter.</span></div>
+      <div class="bar"><div class="ttl"><b id="ytTitle"></b><span id="ytSub"></span></div>
+        <button class="btn" id="ytClose"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>Schließen</button></div>
+    </div>
+    <div id="ytSetup"></div>
+    <form class="search" id="ytForm"><input id="ytQ" type="search" placeholder="YouTube durchsuchen oder Link einfügen" autocomplete="off" enterkeyhint="search"><button class="btn" type="submit"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Suchen</button></form>
+    <div class="chips" id="ytChips"></div>
+    <div id="ytResults"></div>
+    <div id="ytHistory"></div>
+  </section>
+  <section class="view" id="v-tv">
+    <h2>Live-TV</h2>
+    <div class="split">
+      <div class="neu player">
+        <div class="stage" id="tvStage"><div class="empty" id="tvEmpty">Wähle rechts einen Sender.</div></div>
+        <div class="note in" id="tvNote"><svg viewBox="0 0 24 24"><path d="M3 12h2l3-7 4 14 3-7h6"/></svg><span id="tvNoteTxt"></span></div>
+        <div class="bar"><div class="ttl"><b id="tvTitle">Kein Sender</b><span id="tvSub">Video im Stand, Ton auch während der Fahrt</span></div>
+          <button class="btn" id="tvMode"><svg viewBox="0 0 24 24"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="2" y="14" width="5" height="7" rx="2"/><rect x="17" y="14" width="5" height="7" rx="2"/></svg><span>Nur Ton</span></button>
+          <button class="btn sq" id="tvPlay" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+          <button class="btn sq" id="tvFull" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        </div>
+      </div>
+      <div class="neu chans" id="tvList"></div>
+    </div>
+  </section>
+  <section class="view" id="v-ev"></section>
+  <section class="view" id="v-games"></section>
+</div>
+
+<nav id="nav" hidden></nav>
+
+<script src="config.js"></script>
+<script src="lib/hls.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
