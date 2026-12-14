@@ -257,3 +257,28 @@ nav button.act::before{content:"";position:absolute;left:50%;top:8px;width:36px;
 @media(max-width:640px){nav button.act::before{top:6px;width:30px;height:30px;margin-left:-15px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 nav button{white-space:nowrap}
+/* YouTube-Player: Kachel schmiegt sich ans Video, alles passt über die Leiste */
+#ytNote{display:none!important}
+.ytwrap.player{--vh:calc(100dvh - 330px);width:100%;max-width:calc(var(--vh) * 16 / 9 + 36px);margin-left:auto;margin-right:auto}
+.ytwrap .stage{max-width:none;width:100%}
+.ytwrap .stage iframe{transform:scale(1.005)}
+.ytwrap .bar{flex-wrap:nowrap}
+.ytwrap .bar .ttl{min-width:0}
+@media(max-width:700px){
+ .ytwrap.player{max-width:none;padding:12px;gap:12px}
+ .ytwrap .bar .lbl{display:none}
+ .ytwrap .bar .btn{width:56px;padding:0;flex:none}
+ .ytwrap .bar .ttl b{font-size:17px}
+}
+@media(max-height:700px) and (min-width:701px){.ytwrap.player{--vh:calc(100dvh - 260px)}}
+/* PIN-Sperre: passt immer auf den Bildschirm */
+#lock{overflow:auto;height:100dvh;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+@media(max-width:700px){
+ .lockbox{gap:clamp(14px,3dvh,32px)}
+ .brand .av{width:clamp(56px,9dvh,84px);height:clamp(56px,9dvh,84px);font-size:clamp(20px,3dvh,28px)}
+ .brand h1{font-size:clamp(28px,4.6dvh,44px);margin:clamp(10px,2dvh,26px) 0 6px}
+ .brand p{font-size:15px}
+ .dots{margin-top:clamp(14px,2.6dvh,34px)}
+ .pad{--k:min(76px,9.4dvh,24vw);grid-template-columns:repeat(3,var(--k));gap:clamp(10px,1.8dvh,20px)}
+ .pad button{height:var(--k);font-size:calc(var(--k)*.38)}
+}

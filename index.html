@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Eine persönliche Entertainment-Startseite für das Auto-Display und den Laptop, geschützt mit einer PIN-Tastatur. Große Touch-Kacheln führen zu YouTube mit Suche und Weiterschauen, Live-TV mit deutschen Sendern und Nur-Ton-Modus, einer Ladesäulen-Karte und Spielen. Neumorphes Design mit abgerundeten Karten, Lachs-Akzent, schwebender Pill-Tabbar sowie hellem und dunklem Modus, ähnlich einem Infotainment-Launcher.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 
@@ -67,8 +67,8 @@
       <div class="stage" id="ytStage"><div id="ytFrame"></div></div>
       <div class="note in" id="ytNote"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.5"/></svg><span>Video pausiert, vermutlich weil das Auto fährt. Die Stelle ist gemerkt, im Stand geht es dort weiter.</span></div>
       <div class="bar"><div class="ttl"><b id="ytTitle"></b><span id="ytSub"></span></div>
-        <button class="btn" id="ytFull"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Vollbild</button>
-        <button class="btn" id="ytClose"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>Schließen</button></div>
+        <button class="btn" id="ytFull"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="lbl">Vollbild</span></button>
+        <button class="btn" id="ytClose"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg><span class="lbl">Schließen</span></button></div>
     </div>
     <div class="ytmore" id="ytMore"></div>
     <div id="ytSetup"></div>
@@ -97,8 +97,8 @@
 
 <nav id="nav" hidden></nav>
 
-<script src="config.js?v=7"></script>
+<script src="config.js?v=8"></script>
 <script src="lib/hls.min.js"></script>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>

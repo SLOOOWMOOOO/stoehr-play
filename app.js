@@ -315,7 +315,7 @@ const yt={
   if(!this.player||!this.cur)return;
   if(s===1){$('#ytNote').classList.remove('show');clearInterval(this.timer);this.timer=setInterval(()=>this.tick(),4000);
    const d=this.player.getVideoData?.();if(d&&d.title&&this.cur.title==='YouTube-Video'){this.cur.title=d.title;this.cur.ch=d.author||'';this.head()}}
-  if(s===2){this.tick();clearInterval(this.timer);$('#ytNote').classList.add('show')}
+  if(s===2){this.tick();clearInterval(this.timer)}
   if(s===0){this.tick();clearInterval(this.timer)}
  },
  tick(){if(!this.player?.getCurrentTime||!this.cur)return;this.cur.t=this.player.getCurrentTime()||0;this.cur.dur=this.player.getDuration()||this.cur.dur;this.remember()},
