@@ -172,3 +172,5 @@ a.ch{color:inherit;text-decoration:none}
 .chcard{display:grid;justify-items:center;gap:10px;padding:18px;text-align:center}
 .chcard img{width:84px;height:84px;border-radius:50%;object-fit:cover}
 .chcard b{font-size:15px;line-height:1.25}
+.ytwrap .stage{width:100%;max-width:calc((100vh - 280px) * 16 / 9);margin:0 auto}
+.ytwrap .stage.kino{max-width:none}
