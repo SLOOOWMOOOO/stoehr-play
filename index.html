@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Eine persönliche Entertainment-Startseite für das Auto-Display und den Laptop, geschützt mit einer PIN-Tastatur. Große Touch-Kacheln führen zu YouTube mit Suche und Weiterschauen, Live-TV mit deutschen Sendern und Nur-Ton-Modus, einer Ladesäulen-Karte und Spielen. Neumorphes Design mit abgerundeten Karten, Lachs-Akzent, schwebender Pill-Tabbar sowie hellem und dunklem Modus, ähnlich einem Infotainment-Launcher.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 
@@ -72,7 +72,7 @@
     </div>
     <div class="ytmore" id="ytMore"></div>
     <div id="ytSetup"></div>
-    <form class="search" id="ytForm"><input id="ytQ" type="search" placeholder="YouTube durchsuchen" autocomplete="off" enterkeyhint="search"><button class="btn" type="submit"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Suchen</button></form>
+    <form class="search" id="ytForm"><input id="ytQ" type="search" placeholder="YouTube durchsuchen" autocomplete="off" enterkeyhint="search"><button class="btn" type="submit"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Suchen</button><button class="btn acc" type="button" id="ytAcc" hidden></button></form>
     <div class="chips" id="ytChips"></div>
     <div id="ytMain"></div>
   </section>
@@ -97,8 +97,8 @@
 
 <nav id="nav" hidden></nav>
 
-<script src="config.js"></script>
+<script src="config.js?v=7"></script>
 <script src="lib/hls.min.js"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

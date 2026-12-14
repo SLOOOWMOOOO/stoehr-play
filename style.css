@@ -240,3 +240,20 @@ nav button.act{color:var(--akzent);font-weight:700;box-shadow:var(--vertieft-fla
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .stage:has(>.empty){background:var(--flaeche);box-shadow:var(--vertieft)}
 .stage .empty{background:transparent;color:var(--leise)}
+/* Kategorien: Schatten nicht abschneiden */
+.chips{padding:12px 16px 26px;margin:-12px -16px -4px;scroll-padding-inline:16px}
+.chips button.on{box-shadow:inset -1px -1px 2px rgba(255,255,255,.35),0 4px 12px rgba(242,133,125,.42)}
+/* Konto-Knopf */
+.btn.acc img{width:32px;height:32px;border-radius:50%;object-fit:cover}
+.btn.acc svg{font-size:22px}
+@media(max-width:600px){.search{flex-wrap:wrap}.search input{flex:1 1 100%}.search .btn{flex:1}}
+/* Navigation: Farbeffekt bei Auswahl */
+nav button{position:relative;isolation:isolate}
+nav button svg{transition:color .3s,transform .3s var(--feder)}
+nav button.act svg{color:var(--akzent);animation:navpop .7s var(--feder) both}
+nav button.act::before{content:"";position:absolute;left:50%;top:8px;width:36px;height:36px;margin-left:-18px;border-radius:50%;background:var(--akzent-verlauf);z-index:-1;opacity:0;animation:navglow .8s ease-out}
+@keyframes navpop{0%{transform:scale(.6) rotate(-14deg);color:var(--leise)}35%{color:var(--akzent-hell);filter:drop-shadow(0 0 10px var(--akzent-hell))}55%{transform:scale(1.22) rotate(6deg)}100%{transform:none;color:var(--akzent);filter:drop-shadow(0 0 4px rgba(242,133,125,.35))}}
+@keyframes navglow{0%{opacity:.6;transform:scale(.3)}100%{opacity:0;transform:scale(2.4)}}
+@media(max-width:640px){nav button.act::before{top:6px;width:30px;height:30px;margin-left:-15px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+nav button{white-space:nowrap}
