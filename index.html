@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="lib/leaflet.css">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 
@@ -93,20 +93,29 @@
     </div>
   </section>
   <section class="view" id="v-ev">
-    <h2>Ladesäulen</h2>
+    <div class="map-heading">
+      <h2>Ladesäulen</h2>
+      <div class="legend"><span>Unter 50 kW</span><span>50–150 kW</span><span>Über 150 kW</span></div>
+    </div>
     <form id="filters">
       <input type="search" id="place" placeholder="Ort oder PLZ" aria-label="Ort oder PLZ" required autocomplete="off">
       <button class="btn" type="submit">Suchen</button>
-      <button class="btn" type="button" id="locate">Mein Standort</button>
+      <button class="btn" type="button" id="favorites" aria-pressed="false"><span>★</span> Favoriten</button>
       <select id="power" aria-label="Mindestleistung"><option value="0">Alle Leistungen</option></select>
       <select id="operator" aria-label="Betreiber"><option value="">Alle Betreiber</option></select>
     </form>
     <p id="feedback" role="status"></p>
+    <p id="geo-status" role="status"></p>
     <div class="charge-layout">
-      <div id="map" class="neu" aria-label="Ladesäulenkarte"></div>
+      <div class="map-frame">
+        <div id="map" aria-label="Ladesäulenkarte"></div>
+        <button id="locate" aria-label="Meinem Standort folgen" title="Meinem Standort folgen" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="M21 3 3 11l8 2 2 8z"/></svg>
+        </button>
+      </div>
       <div id="nearby" class="neu"><b id="total"></b><div id="results"></div></div>
     </div>
-    <p class="source">Lachs zeigt die maximale Leistung in kW, Schwarz die Anzahl der Standorte. Die Liste zeigt bis zu 30 Treffer nahe der Kartenmitte.</p>
+    <p class="source">Die Zahl zeigt Ladepunkte, die Farben ihren Anteil je Leistungsklasse. Zum Trennen naher Standorte hineinzoomen.</p>
     <p class="source">Deutschland · <a href="https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/Ladesaeulenkarte/start.html" target="_blank" rel="noopener">Bundesnetzagentur.de</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · nach Koordinaten und Betreiber gruppiert <span id="asof"></span> · keine Live-Belegung</p>
   </section>
   <section class="view" id="v-games">
@@ -130,8 +139,8 @@
 <script src="config.js?v=8"></script>
 <script src="lib/hls.min.js"></script>
 <script src="lib/leaflet.js"></script>
-<script src="charging.js"></script>
+<script src="charging.js?v=10"></script>
 <script src="games.js"></script>
-<script src="app.js?v=9"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>

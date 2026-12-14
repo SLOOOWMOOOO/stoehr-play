@@ -62,10 +62,11 @@ addEventListener('keydown',e=>{if($('#lock').classList.contains('gone'))return;i
 function activateView(){
  if($('#app').hidden)return;
  if($('#v-ev').classList.contains('act'))window.openChargingMap();
+ else window.closeChargingMap();
  if(!$('#v-games').classList.contains('act'))window.pauseGames();
 }
 function unlock(){$('#lock').classList.add('gone');$('#app').hidden=false;$('#nav').hidden=false;activateView();entry='';dots()}
-function lock(){window.pauseGames();tv.stop();yt.close();sstore.del('sp-ok');$('#lock').classList.remove('gone');$('#app').hidden=true;$('#nav').hidden=true;$('#msg').textContent=''}
+function lock(){window.closeChargingMap();window.pauseGames();tv.stop();yt.close();sstore.del('sp-ok');$('#lock').classList.remove('gone');$('#app').hidden=true;$('#nav').hidden=true;$('#msg').textContent=''}
 $('#lockbtn').innerHTML=ic('lock');$('#lockbtn').onclick=()=>lock();
 
 /* ---------- Tiles ---------- */

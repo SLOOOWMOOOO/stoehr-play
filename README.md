@@ -6,9 +6,11 @@ Die PIN-Sperre dient als einfache Bedienhürde. Der Browser prüft den Hash und 
 
 ## Laden
 
-Die Karte nutzt Leaflet 1.9.4 (Lizenz in `lib/leaflet-LICENSE`) und Kartenkacheln von [OpenStreetMap](https://www.openstreetmap.org/copyright). Ort und PLZ werden lokal gesucht. Erst „Mein Standort“ fragt die Position ab. Die App speichert sie nicht. Der Kartendienst erhält Anfragen für den sichtbaren Ausschnitt.
+Die Karte nutzt Leaflet 1.9.4 (Lizenz in `lib/leaflet-LICENSE`) und Kartenkacheln von [OpenStreetMap](https://www.openstreetmap.org/copyright). Ort und PLZ werden lokal gesucht. Beim Öffnen der Karte fragt der Browser nach der Standortfreigabe. Der blaue Punkt folgt bei erteilter Freigabe den Positionsmeldungen. Beim Verschieben der Karte endet das automatische Zentrieren, der Pfeil aktiviert es erneut. Beim Sperren, beim Tabwechsel und im Hintergrund endet die Standortabfrage. Die App speichert den Live-Standort nicht. Der Kartendienst erhält Anfragen für den sichtbaren Ausschnitt.
 
-Die Liste zeigt bis zu 30 Standorte nach Entfernung zur Kartenmitte. Die Leistungsgrenze gilt pro Ladepunkt und berücksichtigt dessen stärksten Stecker. Der Wert sagt nichts über die aktuelle Verfügbarkeit oder die gleichzeitig erreichbare Leistung aus. „Route in Google Maps“ öffnet eine Route zu den Zielkoordinaten. „Ziel teilen“ öffnet auf unterstützten Geräten die Systemauswahl für einen Kartenlink. Eine direkte Verbindung zur Tesla-Navigation besteht nicht.
+Orange steht für weniger als 50 kW, Blau für 50 bis einschließlich 150 kW und Lila für mehr als 150 kW. Die Zahl und die Farbanteile beziehen sich auf die gefilterten Ladepunkte im jeweiligen Kartensymbol. Goldene Sterne markieren gespeicherte Ziele. Favoriten werden anhand der Zielkoordinaten im lokalen Browserspeicher abgelegt. Die Favoritenansicht listet alle gespeicherten Treffer unabhängig vom Kartenausschnitt auf.
+
+Die normale Liste zeigt bis zu 30 Standorte nach Entfernung zur Kartenmitte. Die Leistungsgrenze gilt pro Ladepunkt und berücksichtigt dessen stärksten Stecker. Der Wert sagt nichts über die aktuelle Verfügbarkeit oder die gleichzeitig erreichbare Leistung aus. „Route in Google Maps“ öffnet eine Route zu den Zielkoordinaten. „Ziel teilen“ öffnet auf unterstützten Geräten die Systemauswahl für einen Kartenlink. Eine direkte Verbindung zur Tesla-Navigation besteht nicht.
 
 ### Register aktualisieren
 
