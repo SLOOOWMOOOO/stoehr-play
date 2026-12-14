@@ -275,7 +275,7 @@ nav button{white-space:nowrap}
 }
 
 [hidden]{display:none!important}
-#filters,#choices,.game-footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#filters{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 #v-ev{--slow:#fb820b;--fast:#0978ee;--ultra:#9137ed;--map-blue:#0568cf;--frost:#ffffffed;--edge:#15152315;--drop:0 3px 14px #18355524}
 :root:not([data-mode=light]) #v-ev{--map-blue:#66b2ff;--frost:#29292fef;--edge:#ffffff26;--drop:0 3px 14px #0005}
 .map-heading,.legend,.legend span,.map-actions,.site-row{display:flex;align-items:center}
@@ -332,25 +332,8 @@ nav button{white-space:nowrap}
  #filters .btn,#filters select,#filters input{padding:0 8px;font-size:14px;flex-basis:auto}
  #filters input{width:130px}
 }
-.arcade{display:grid;grid-template-columns:180px minmax(0,490px);justify-content:center;align-items:start;gap:24px}
-#choices button{flex:1 0 100%}
-#choices [aria-pressed=true]{background:var(--akzent-verlauf);color:#322526}
-#play{padding:20px}
-#score{text-align:center;font-size:19px;font-weight:800}
-#board{display:grid;gap:clamp(10px,1.5vw,16px);width:min(100%,max(232px,100dvh - 350px));aspect-ratio:1;margin:20px auto;grid-template:repeat(4,1fr)/repeat(4,1fr)}
-#board button{border-radius:20%;box-shadow:var(--erhaben-flach);font:800 clamp(22px,4vmin,38px)/1 var(--font-rund);color:var(--mute);touch-action:manipulation}
-#board .revealed,#board .flash,#board.echo button:active{background:var(--akzent-verlauf);color:#312627;transform:scale(.94)}
-#board .matched{color:var(--erfolg);box-shadow:var(--vertieft-flach)}
-#board.echo{grid-template:1fr 1fr/1fr 1fr}
-#board.echo button{font-size:38px;border:3px solid var(--tone,#ee998b)}
-#board.echo button:nth-child(2){--tone:#78bada}
-#board.echo button:nth-child(3){--tone:#d9b560}
-#board.echo button:nth-child(4){--tone:#60bc9b}
-#board.echo .flash{background:var(--tone,#ee998b)}
-#board.echo .miss{background:#b33142;color:white}
-.game-footer{justify-content:space-between;font-size:15px}
 @media(max-width:760px){
- .charge-layout,.arcade{grid-template-columns:1fr}
+ .charge-layout{grid-template-columns:1fr}
  #filters{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
  #filters input{width:100%;grid-column:span 2}
  #filters select{width:100%;grid-column:span 2}
@@ -360,14 +343,9 @@ nav button{white-space:nowrap}
  .legend{font-size:12px;gap:10px}
  .legend span{gap:4px}
  .legend span:before{width:10px;height:10px}
- #filters select,#filters button,#choices button,.game-footer button{font-size:15px;padding:0 10px}
+ #filters select,#filters button{font-size:15px;padding:0 10px}
  .map-frame{height:48dvh;min-height:320px}
  #nearby{height:300px}
- #choices button{flex:1}
- #play{padding:14px}
- #board{margin:14px auto}
- .arcade{gap:16px}
- .game-footer{gap:6px}
 }
 @media(max-width:420px){nav button{padding-inline:7px;font-size:11px}}
 #map .live-dot.stale{background:#828a98}

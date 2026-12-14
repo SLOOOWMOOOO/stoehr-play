@@ -1,8 +1,9 @@
 (() => {
   const el = id => document.getElementById(id);
   const arena = el('arena'), canvas = el('action'), ctx = canvas.getContext('2d');
-  const games = {drive:window.SunsetSprint,golf:window.LagoonGolf};
+  const games = {memory:window.PicturePairs,drive:window.SunsetSprint,golf:window.LagoonGolf};
   const sheet = el('game-sheet'), picker = el('stage-picker');
+  let prize=null;
   let kind, game, run, index, mode='closed', width, height, last, frame, pointer;
   let audio, sound=false, trigger, opener, covers=false;
   let duel=false, firstResult=null, accumulator=0, motor;
@@ -57,8 +58,8 @@
     height = canvas.clientHeight;
     if (!width || !height) return;
     const scale = Math.min(2,window.devicePixelRatio || 1,1800/Math.max(width,height));
-    canvas.width = Math.round(width*scale);
-    canvas.height = Math.round(height*scale);
+    if(canvas.width!==Math.round(width*scale))canvas.width=Math.round(width*scale);
+    if(canvas.height!==Math.round(height*scale))canvas.height=Math.round(height*scale);
     ctx.setTransform(scale,0,0,scale,0,0);
     cancelInput();
     paint();
@@ -71,9 +72,14 @@
     mode = state;
     if(motor)motor.gain.gain.setTargetAtTime(0,audio.currentTime,.025);
     el('versus').hidden=state!=='pick';
-    el('world-map').hidden=kind!=='golf'||state!=='pick';
+    el('memory-field').hidden=true;
+    el('memory-prize').hidden=true;
+    el('memory-album').hidden=state!=='album';
+    el('open-album').hidden=kind!=='memory'||state!=='pick';
+    el('world-map').hidden=!game.chapters||state!=='pick';
+    el('world-map').textContent=kind==='memory'?'Welten':'Alle Kapitel';
     el('world-list').hidden=state!=='map';
-    el('game-info').hidden=state==='map';
+    el('game-info').hidden=state==='map'||state==='album';
     el('game-stats').hidden=true;
     sheet.dataset.state=state;
     el('pause-game').hidden=true;
@@ -93,9 +99,62 @@
     el('game-again').textContent=state==='duel'?'Revanche':'Neu starten';
     sheet.scrollTop = 0;
   }
+  const completedIn=world=>{
+    let n=0;
+    while(n<world.count&&record(world.start+n))n++;
+    return n;
+  };
+  function album(world=run.chapter){
+    const count=game.unlocked(completedIn(world));
+    const total=game.chapters.reduce((sum,w)=>sum+(w.start===0||record(w.start-1)?game.unlocked(completedIn(w)):0),0);
+    loadArt(world.atlas);
+    panel('album','Sammelalbum · '+total+' / 80',world.name,'','Zurück zur Auswahl',()=>choose(index));
+    el('game-again').hidden=el('game-levels').hidden=true;
+    const shelf=el('memory-album'),grid=document.createElement('div'),detail=document.createElement('div');
+    const nav=document.createElement('div');
+    nav.className='album-nav';
+    const progress=document.createElement('b');
+    progress.textContent=count+' von 16 Bildern';
+    for(const dir of [-1,1]){
+      const other=game.chapters[world.index+dir],b=document.createElement('button');
+      b.textContent=dir<0?'‹':'›';
+      b.setAttribute('aria-label',dir<0?'Vorige Welt':'Nächste Welt');
+      b.disabled=!other||(other.start>0&&!record(other.start-1));
+      b.onclick=()=>album(other);
+      nav.append(b);
+      if(dir<0)nav.append(progress);
+    }
+    grid.className='album-grid';
+    detail.className='album-detail';
+    const show=id=>{
+      detail.replaceChildren(game.picture(world,id),game.motifs(world,id));
+      [...grid.children].forEach((b,n)=>b.setAttribute('aria-pressed',n===id));
+    };
+    for(let id=0;id<16;id++){
+      const b=document.createElement('button');
+      if(id<count){
+        b.append(game.picture(world,id));
+        b.onclick=()=>show(id);
+      }else{
+        b.disabled=true;
+        b.textContent='Level '+game.rewards[id-8];
+      }
+      grid.append(b);
+    }
+    shelf.replaceChildren(nav,detail,grid);
+    show(count-1);
+  }
+  el('open-album').onclick=()=>album();
+  function showPrize(){
+    if(kind!=='memory'||!prize)return;
+    const box=el('memory-prize'),label=document.createElement('strong');
+    label.textContent='Neu im Album · '+game.motifs(run.chapter,prize);
+    box.replaceChildren(game.picture(run.chapter,prize),label);
+    box.hidden=false;
+  }
   function chapterMap(){
     const current=index;
-    panel('map','Lagoon Golf · 112 Bahnen','Kapitel','', 'Zurück zu '+run.chapter.name,()=>choose(current));
+    panel('map',kind==='memory'?'Memory · 100 Level':'Lagoon Golf · 112 Bahnen',kind==='memory'?'Welten':'Kapitel','', 'Zurück zu '+run.chapter.name,()=>choose(current));
     el('game-levels').hidden=el('game-again').hidden=true;
     const list=el('world-list');
     list.replaceChildren();
@@ -108,10 +167,10 @@
       }
       b.disabled=world.start>0&&!record(world.start-1);
       title.textContent=world.name;
-      detail.textContent=world.difficulty+' · '+completed+'/'+world.count+' Bahnen';
+      detail.textContent=world.difficulty+' · '+completed+'/'+world.count+(kind==='memory'?' Level':' Bahnen');
       status.textContent=b.disabled?'Gesperrt':'★ '+stars+'/'+world.count*3;
       b.setAttribute('aria-current',run.chapter===world);
-      b.style.setProperty('--image','url("art/'+world.name.toLowerCase()+'.jpg")');
+      b.style.setProperty('--image','url("art/'+(world.art||world.name.toLowerCase())+'.jpg")');
       b.style.setProperty('--color',world.accent);
       b.append(title,detail,status);
       b.onclick=()=>choose(world.start+Math.min(completed,world.count-1));
@@ -122,6 +181,7 @@
   function choose(i) {
     index = i;
     firstResult=null;
+    prize=null;
     newRun();
     if(kind==='drive')loadArt(['sunset','peaks','neon'][index%3]);
     el('versus').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j===Number(duel)));
@@ -131,17 +191,24 @@
     const world=run.chapter;
     const caption=world?world.name+' · '+world.difficulty+' · '+run.number+' / '+world.count:
       game.name+' · '+(i+1)+' / '+game.levels.length;
+    for(const property of ['--surface','--tint'])arena.style.removeProperty(property);
     if(world){
+      if(kind==='memory'){
+        arena.style.setProperty('--surface',world.base);
+        arena.style.setProperty('--tint',world.tint);
+        loadArt(world.atlas);
+        el('open-album').textContent='Album · '+game.unlocked(completedIn(world))+'/16';
+      }
       arena.dataset.world=world.name;
       arena.style.setProperty('--accent',world.accent);
-      loadArt(world.name.toLowerCase());
+      loadArt(world.art||world.name.toLowerCase());
     }else{
       delete arena.dataset.world;
       arena.style.removeProperty('--accent');
     }
     panel('pick',caption,name,
       game.guide(run)+(best?' Bestwert: '+game.format(best.score)+'.':''),
-      duel?'Spieler 1 starten':kind==='drive'?'Rennen starten':'Abschlag',start);
+      duel?'Spieler 1 starten':kind==='drive'?'Rennen starten':kind==='memory'?'Aufdecken':'Abschlag',start);
     const garage = el('garage');
     garage.replaceChildren();
     if (game.cars) {
@@ -168,7 +235,7 @@
       const b = document.createElement('button'), rating = document.createElement('span');
       b.disabled = n>0 && !record(n-1);
       b.title = name;
-      b.setAttribute('aria-label',name+(b.disabled?' · Gesperrt':''));
+      b.setAttribute('aria-label',(n+1-(world?.start||0))+' · '+name+(b.disabled?' · Gesperrt':''));
       b.textContent = String(n+1-(world?.start||0)).padStart(2,'0');
       b.setAttribute('aria-pressed',n===i);
       rating.textContent = b.disabled?(world?'–':'Gesperrt'):stars(record(n)?.stars||0);
@@ -179,29 +246,31 @@
     resize();
   }
   function newRun() {
-    run=game.create(index,tone,vehicle);
+    const sameSet=firstResult&&kind==='memory'?run.ids:null;
+    run=game.create(index,tone,vehicle,sameSet);
     run.ghost=duel?null:record(index)?.trace;
     el('stage-title').textContent=(duel?'P'+(firstResult?2:1)+' · ':'')+(run.chapter?run.chapter.name+' '+run.number:index+1)+' · '+game.levels[index];
   }
   function finish(result) {
     const best=record(index);
     const success=result.stars>0;
+    if(kind==='memory'&&success&&!best&&game.rewards.includes(run.number))prize=game.unlocked(run.number)-1;
     if(success && (!best || result.score<best.score || (result.score===best.score&&!best.trace&&result.trace))){
       saves[kind+index]=result;
       persist();
     }
-    const label=result=>result.stars?game.format(result.score):'Zeit abgelaufen';
+    const label=result=>result.stars?game.format(result.score):'Nicht geschafft';
     tone(success?880:115,.4);
     if(duel && !firstResult){
       firstResult=result;
       panel('swap','Spieler 1 · '+label(result),'Spieler 2 ist dran',
-        'Gebt das Gerät weiter. Ihr spielt denselben Abschnitt unter gleichen Bedingungen.',
+        kind==='memory'?'Gebt das Gerät weiter. Gleiche Motive, neu gemischt. Weniger Züge gewinnen.':'Gebt das Gerät weiter. Ihr spielt denselben Abschnitt unter gleichen Bedingungen.',
         'Spieler 2 starten',restart);
       return;
     }
     const end=index===game.levels.length-1;
     const cleared=run.chapter && run.number===run.chapter.count;
-    const nextWorld=cleared&&!end?game.chapterOf(index+1):null;
+    const nextWorld=cleared&&!end&&record(index)?game.chapterOf(index+1):null;
     const advance=end||!record(index)?'Level wählen':nextWorld?'Weiter zu '+nextWorld.name:'Weiter zu '+game.levels[index+1];
     const next=()=>choose(end||!record(index)?index:index+1);
     if(duel){
@@ -212,10 +281,14 @@
     }else if(success) {
       const title=end?'Serie geschafft!':cleared?run.chapter.name+' geschafft!':kind==='golf'&&result.score===1?'Hole-in-one!':best&&result.score<best.score?'Neuer Rekord!':'Ziel erreicht';
       panel('won',stars(result.stars),title,game.format(result.score)+' · Bestwert '+game.format(record(index).score)+(nextWorld?' · '+nextWorld.name+' freigeschaltet':''),advance,next);
-    }else panel('lost',game.name,'Zeit abgelaufen',result.message,'Erneut versuchen',restart);
+    }else panel('lost',game.name,kind==='memory'&&run.limit?'Keine Züge mehr':'Zeit abgelaufen',result.message,'Erneut versuchen',restart);
+    if(success||duel)showPrize();
   }
   function tick(now) {
     if(mode!=='active')return;
+    if(kind==='memory'&&!art[run.chapter.atlas]?.complete){
+      last=now;frame=requestAnimationFrame(tick);return;
+    }
     accumulator+=Math.max(0,Math.min(.12,(now-last)/1000));
     last=now;
     while(accumulator>=1/120){
@@ -229,6 +302,7 @@
   function start() {
     mode = 'active';
     accumulator=0;
+    el('memory-field').hidden=kind!=='memory';
     el('game-stats').hidden=false;
     el('pause-game').hidden=false;
     sheet.hidden = true;
@@ -239,7 +313,7 @@
     frame = requestAnimationFrame(tick);
   }
   function restart() {
-    if(mode==='duel')firstResult=null;
+    if(mode==='duel'){firstResult=null;prize=null}
     newRun();start();
   }
   function pause() {
@@ -257,9 +331,8 @@
     for (const node of document.querySelectorAll('header,nav,#v-games>:not(#arena)')) node.inert=false;
     opener.focus({preventScroll:true});
   }
-  const shortPause = window.pauseGames;
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
   window.pauseGames = () => {
-    shortPause();
     if (document.hidden) pause();
     else close();
   };
@@ -280,7 +353,7 @@
     if(art[name])return;
     const img=art[name]=new Image();
     img.onload=()=>{
-      if(name==='sunset'||name==='lagoon')renderCovers();
+      if(['sunset','lagoon','reef'].includes(name))renderCovers();
       if(mode!=='closed'&&mode!=='active')paint();
     };
     img.src='art/'+name+'.jpg';
@@ -294,7 +367,7 @@
     script.src=document.querySelector('script[src^="'+id+'.js"]').src;
     script.onload=script.onerror=()=>{
       button.disabled=false;
-      games[id]=id==='drive'?window.SunsetSprint:window.LagoonGolf;
+      games[id]={memory:window.PicturePairs,drive:window.SunsetSprint,golf:window.LagoonGolf}[id];
       renderCovers();
       if(openOnSuccess&&games[id]&&mode==='closed'&&button.offsetWidth)button.click();
     };
@@ -304,13 +377,12 @@
     if(covers)return;
     covers=true;
     renderCovers();
-    loadArt('sunset');loadArt('lagoon');
+    loadArt('sunset');loadArt('lagoon');loadArt('reef');
     document.querySelectorAll('[data-open]').forEach(button=>recover(button,false));
   };
   document.querySelectorAll('[data-open]').forEach(button=>{
     button.onclick = () => {
       if(!games[button.dataset.open])return recover(button,true);
-      shortPause();
       opener = button;
       kind = button.dataset.open;
       arena.dataset.game=kind;

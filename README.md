@@ -44,7 +44,14 @@ Im Modus **Duell zu zweit** spielt ihr nacheinander dieselbe Bahn oder Strecke a
 
 Beide Spiele laufen mit Canvas und Vanilla JavaScript. Der nächste Abschnitt wird nach einem erfolgreichen Abschluss freigeschaltet. Bestwerte, virtuelle Fahrlinie der besten Runde, Sterne und Fahrzeugwahl werden im jeweiligen Browser gespeichert. Beim Wechsel in den Hintergrund pausiert das Spiel. „‹ Spiele“ verlässt die laufende Runde. Escape pausiert und schließt bei erneutem Drücken die Spielansicht.
 
-Unter Kurzspiele bleiben beide bisherigen Spiele verfügbar. „Paare finden“ zählt die Züge für acht Paare. „Lichtfolge“ verlängert die Folge nach jeder richtigen Runde. Rekorde bleiben im lokalen Browserspeicher. Beim Verlassen der Ansicht wird eine laufende Lichtfolge beendet.
+**Memory** bietet 100 Level mit bis zu 32 Karten in fünf Welten. Korallenriff, Dünenreich, Frostwald, Blätterdach und Sternenmeer enthalten je 20 Level. Der Abschluss einer Welt schaltet die nächste frei. Die Sterne bewerten die Zahl der Züge.
+
+- Beim Start sind die Motive kurz sichtbar. Decke anschließend gleiche Paare oder Dreiergruppen auf. Bei einem Suchauftrag zählt nur das unten angezeigte Motiv.
+- Manche Level begrenzen die Zeit oder die Züge. Bei Wanderkarten und im Finale tauschen die beiden zuletzt falsch aufgedeckten Karten nach jedem zweiten Fehler ihre Plätze.
+- Jede Welt beginnt mit acht Motiven. Weitere Bilder werden nach Level 1, 3, 5, 7, 9, 12, 15 und 18 freigeschaltet. Im Album kannst du alle 80 Motive sammeln und deine freigeschalteten Bilder einzeln ansehen.
+- Beim Duell erhalten beide dieselben Motive in unterschiedlicher Anordnung. Wer die Aufgabe mit weniger Zügen löst, gewinnt. Fortschritt und Bestwerte bleiben im lokalen Browserspeicher.
+
+Die Tests für Memory laufen mit `node tests/memory.cjs`.
 
 ## Fahrzeugtest für Live-TV
 

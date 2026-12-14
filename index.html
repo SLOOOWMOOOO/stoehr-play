@@ -8,8 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="lib/leaflet.css">
-<link rel="stylesheet" href="style.css?v=11">
-<link rel="stylesheet" href="arcade.css?v=3">
+<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="arcade.css?v=4">
+<link rel="stylesheet" href="memory.css?v=1">
 </head>
 <body>
 
@@ -122,6 +123,10 @@
   <section class="view" id="v-games">
     <h2>Spiele</h2>
     <div class="game-shelf">
+      <button class="game-cover neu" data-open="memory">
+        <canvas width="840" height="460" aria-hidden="true"></canvas><em></em>
+        <span><b>Memory</b><small>5 Welten · 100 Level</small></span><i>▶</i>
+      </button>
       <button class="game-cover neu" data-open="drive">
         <canvas width="840" height="460" aria-hidden="true"></canvas><em></em>
         <span><b>Sunset Sprint</b><small>Zeitrallye · 6 Strecken</small></span><i>▶</i>
@@ -131,19 +136,6 @@
         <span><b>Lagoon Golf</b><small>5 Kapitel · 112 Bahnen</small></span><i>▶</i>
       </button>
     </div>
-    <details id="short-games"><summary>Kurzspiele · Paare finden & Lichtfolge</summary>
-    <div class="arcade">
-      <div id="choices">
-        <button class="btn" data-game="pairs">Paare finden</button>
-        <button class="btn" data-game="echo">Lichtfolge</button>
-      </div>
-      <div id="play" class="neu">
-        <div id="score" role="status"></div>
-        <div id="board"></div>
-        <div class="game-footer"><span id="record"></span><button class="btn" id="restart">Neu starten</button></div>
-      </div>
-    </div>
-    </details>
     <div id="arena" hidden role="dialog" aria-modal="true" aria-label="Spiel">
       <div class="game-bar">
         <button id="leave-game" aria-label="Zur Spieleauswahl">‹ Spiele</button>
@@ -153,6 +145,10 @@
       </div>
       <div id="field">
         <canvas id="action"></canvas>
+        <div id="memory-field" hidden>
+          <div id="memory-board" role="group" aria-label="Spielkarten"></div>
+          <div id="memory-footer"></div>
+        </div>
         <div id="game-stats"></div>
         <div id="game-sheet">
           <div>
@@ -160,6 +156,9 @@
             <h2 id="game-title"></h2>
             <div id="versus"><button>Solo</button><button>Duell zu zweit</button></div>
             <button id="world-map" hidden>Alle Kapitel</button>
+            <button id="open-album" hidden>Album</button>
+            <div id="memory-album" hidden></div>
+            <div id="memory-prize" hidden></div>
             <div id="world-list" hidden></div>
             <p id="game-info"></p>
             <div id="stage-picker"></div>
@@ -180,10 +179,10 @@
 <script src="lib/hls.min.js"></script>
 <script src="lib/leaflet.js"></script>
 <script src="charging.js?v=11"></script>
-<script src="games.js"></script>
+<script src="memory.js?v=1"></script>
 <script src="drive.js?v=2"></script>
 <script src="golf.js?v=3"></script>
-<script src="arcade.js?v=3"></script>
-<script src="app.js?v=12"></script>
+<script src="arcade.js?v=4"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>
