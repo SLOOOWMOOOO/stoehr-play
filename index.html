@@ -7,7 +7,8 @@
 <meta name="claude:search" content="Eine persönliche Entertainment-Startseite für das Auto-Display und den Laptop, geschützt mit einer PIN-Tastatur. Große Touch-Kacheln führen zu YouTube mit Suche und Weiterschauen, Live-TV mit deutschen Sendern und Nur-Ton-Modus, einer Ladesäulen-Karte und Spielen. Neumorphes Design mit abgerundeten Karten, Lachs-Akzent, schwebender Pill-Tabbar sowie hellem und dunklem Modus, ähnlich einem Infotainment-Launcher.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="lib/leaflet.css">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 
@@ -91,14 +92,46 @@
       <div class="neu chans" id="tvList"></div>
     </div>
   </section>
-  <section class="view" id="v-ev"></section>
-  <section class="view" id="v-games"></section>
+  <section class="view" id="v-ev">
+    <h2>Ladesäulen</h2>
+    <form id="filters">
+      <input type="search" id="place" placeholder="Ort oder PLZ" aria-label="Ort oder PLZ" required autocomplete="off">
+      <button class="btn" type="submit">Suchen</button>
+      <button class="btn" type="button" id="locate">Mein Standort</button>
+      <select id="power" aria-label="Mindestleistung"><option value="0">Alle Leistungen</option></select>
+      <select id="operator" aria-label="Betreiber"><option value="">Alle Betreiber</option></select>
+    </form>
+    <p id="feedback" role="status"></p>
+    <div class="charge-layout">
+      <div id="map" class="neu" aria-label="Ladesäulenkarte"></div>
+      <div id="nearby" class="neu"><b id="total"></b><div id="results"></div></div>
+    </div>
+    <p class="source">Lachs zeigt die maximale Leistung in kW, Schwarz die Anzahl der Standorte. Die Liste zeigt bis zu 30 Treffer nahe der Kartenmitte.</p>
+    <p class="source">Deutschland · <a href="https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/Ladesaeulenkarte/start.html" target="_blank" rel="noopener">Bundesnetzagentur.de</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · nach Koordinaten und Betreiber gruppiert <span id="asof"></span> · keine Live-Belegung</p>
+  </section>
+  <section class="view" id="v-games">
+    <h2>Spiele</h2>
+    <div class="arcade">
+      <div id="choices">
+        <button class="btn" data-game="pairs">Paare finden</button>
+        <button class="btn" data-game="echo">Lichtfolge</button>
+      </div>
+      <div id="play" class="neu">
+        <div id="score" role="status"></div>
+        <div id="board"></div>
+        <div class="game-footer"><span id="record"></span><button class="btn" id="restart">Neu starten</button></div>
+      </div>
+    </div>
+  </section>
 </div>
 
 <nav id="nav" hidden></nav>
 
 <script src="config.js?v=8"></script>
 <script src="lib/hls.min.js"></script>
-<script src="app.js?v=8"></script>
+<script src="lib/leaflet.js"></script>
+<script src="charging.js"></script>
+<script src="games.js"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>

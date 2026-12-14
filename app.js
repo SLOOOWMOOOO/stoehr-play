@@ -27,13 +27,9 @@ const CFG=window.SP_CONFIG||{};
 
 const S=[
  {id:'yt',name:'YouTube',tab:'YouTube',sub:'Videos im Stand'},
- {id:'tv',name:'Live-TV',tab:'Live-TV',sub:'Bild im Stand, Ton bei der Fahrt'},
- {id:'ev',name:'Ladesäulen',tab:'Laden',sub:'Karte mit Navi',step:3,
-  text:'Alle Ladesäulen in deiner Nähe auf einer Karte, mit Filter und Übergabe ans Navi.',
-  list:['Filter nach Leistung (kW) und Anbieter','Supercharger und Fremdlader','Ein Tipp: Route ans Navi senden']},
- {id:'games',name:'Spiele',tab:'Spiele',sub:'Für Pausen und Laden',step:4,
-  text:'Touch-freundliche Browserspiele für die Ladepause.',
-  list:['Kurze Runden für zwischendurch','Groß und mit dem Finger spielbar','Highscores auf diesem Gerät']}
+ {id:'tv',name:'Live-TV',tab:'Live-TV',sub:'Bild im Stand oder nur Ton'},
+ {id:'ev',name:'Ladesäulen',tab:'Laden',sub:'Karte mit Navi'},
+ {id:'games',name:'Spiele',tab:'Spiele',sub:'Paare finden & Lichtfolge'}
 ];
 
 /* ---------- Theme ---------- */
@@ -63,14 +59,17 @@ async function check(){
 }
 $('#pad').onclick=e=>{const b=e.target.closest('button');if(b)press(b.dataset.k)};
 addEventListener('keydown',e=>{if($('#lock').classList.contains('gone'))return;if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('del')});
-function unlock(){$('#lock').classList.add('gone');$('#app').hidden=false;$('#nav').hidden=false;entry='';dots()}
-function lock(){tv.stop();yt.close();sstore.del('sp-ok');$('#lock').classList.remove('gone');$('#app').hidden=true;$('#nav').hidden=true;$('#msg').textContent=''}
+function activateView(){
+ if($('#app').hidden)return;
+ if($('#v-ev').classList.contains('act'))window.openChargingMap();
+ if(!$('#v-games').classList.contains('act'))window.pauseGames();
+}
+function unlock(){$('#lock').classList.add('gone');$('#app').hidden=false;$('#nav').hidden=false;activateView();entry='';dots()}
+function lock(){window.pauseGames();tv.stop();yt.close();sstore.del('sp-ok');$('#lock').classList.remove('gone');$('#app').hidden=true;$('#nav').hidden=true;$('#msg').textContent=''}
 $('#lockbtn').innerHTML=ic('lock');$('#lockbtn').onclick=()=>lock();
 
-/* ---------- Tiles + placeholder views ---------- */
-$('#tiles').innerHTML=S.map(s=>`<button class="tile neu" data-go="${s.id}"><div class="top"><div class="round">${ic(s.id)}</div>${s.step?`<div class="tag in">Schritt ${s.step}</div>`:'<div class="tag in">Bereit</div>'}</div><b>${s.name}</b><span>${s.sub}</span></button>`).join('');
-S.filter(s=>s.step).forEach(s=>{$('#v-'+s.id).innerHTML=`<h2>${s.name}</h2><div class="soon neu"><div class="round">${ic(s.id)}</div><div><h3>Kommt in Schritt ${s.step}</h3><p>${s.text}</p><ul>${s.list.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>`});
-
+/* ---------- Tiles ---------- */
+$('#tiles').innerHTML=S.map(s=>`<button class="tile neu" data-go="${s.id}"><div class="top"><div class="round">${ic(s.id)}</div><div class="tag in">Bereit</div></div><b>${s.name}</b><span>${s.sub}</span></button>`).join('');
 /* ---------- Live-TV ---------- */
 const CH=[
  {id:'ard',n:'Das Erste',s:'ARD',c:'#00325f',g:'Hauptsender',u:['https://daserste-live.ard-mcdn.de/daserste/live/hls/de/master.m3u8','https://daserste-live.ard-mcdn.de/daserste/live/hls/int/master.m3u8']},
@@ -133,7 +132,7 @@ const tv={
   $('#tvPlay').innerHTML=ic(playing?'pause':'play');$('#tvPlay').setAttribute('aria-label',playing?'Pause':'Abspielen');
   document.querySelectorAll('.ch').forEach(b=>b.classList.toggle('act',this.ch&&b.dataset.ch===this.ch.id));
   $('#tvTitle').textContent=this.ch?this.ch.n:'Kein Sender';
-  $('#tvSub').textContent=this.ch&&this.ch.yt?'Live über YouTube':!this.ch?'Video im Stand, Ton auch während der Fahrt':this.mode==='audio'?'Nur Ton, spart Daten und läuft während der Fahrt':'Live';
+  $('#tvSub').textContent=this.ch&&this.ch.yt?'Live über YouTube':!this.ch?'Video im Stand oder nur Ton':this.mode==='audio'?'Nur Ton · Bild ausgeschaltet':'Live';
   home();
  },
  teardown(){
@@ -155,7 +154,7 @@ const tv={
    kino.kx(st);this.note('Dieser Sender kommt über YouTube. Hier gibt es keinen Nur-Ton-Modus, während der Fahrt stoppt er.');this.ui();return;
   }
   const url=ch.u[this.urlIx],audio=this.mode==='audio';
-  st.innerHTML=audio?`<div class="audio"><div class="wave"><i></i><i></i><i></i><i></i><i></i></div><b>${esc(ch.n)}</b><span>Nur Ton. Das Bild ist aus, damit es auch während der Fahrt weiterläuft.</span></div>`:'';
+  st.innerHTML=audio?`<div class="audio"><div class="wave"><i></i><i></i><i></i><i></i><i></i></div><b>${esc(ch.n)}</b><span>Nur Ton · Bild ausgeschaltet</span></div>`:'';
   const el=document.createElement(audio?'audio':'video');
   el.playsInline=true;el.setAttribute('playsinline','');el.autoplay=true;el.preload='auto';
   if(audio)el.style.display='none';
@@ -190,7 +189,7 @@ const tv={
    this.switching=true;
    setTimeout(()=>{this.switching=false;if(!this.el||!this.el.paused||this.userPause)return;
     this.mode='audio';this.teardown();this.load();
-    this.note('Das Bild wurde gestoppt, vermutlich weil das Auto fährt. Der Ton läuft weiter. Im Stand: „Bild an“ tippen.')},400);
+    this.note('Bild pausiert. Nur-Ton-Modus aktiviert. Bild nur im Stand einschalten.')},400);
   }
  },
  toggleMode(){if(!this.ch||this.ch.yt)return;this.mode=this.mode==='video'?'audio':'video';this.userPause=false;this.note('');this.teardown();this.load()},
@@ -446,11 +445,11 @@ $('#featBtn').addEventListener('click',()=>{const b=$('#featBtn');if(b.dataset.v
 const tabs=[{id:'home',tab:'Übersicht'},...S];
 $('#nav').innerHTML=tabs.map(t=>`<button data-go="${t.id}">${ic(t.id)}${t.tab}</button>`).join('');
 function go(id){
- if(document.querySelector('#v-'+id)?.classList.contains('act')&&id!=='home')return;
  if(!tabs.some(t=>t.id===id))id='home';
+ if($('#v-'+id).classList.contains('act')&&id!=='home')return;
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('act',v.id==='v-'+id));
  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('act',b.dataset.go===id));
- scrollTo({top:0});
+ scrollTo({top:0});activateView();
  if(location.hash.slice(1)!==(id==='home'?'':id))history.replaceState(null,'',id==='home'?location.pathname+location.search:'#'+id);
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});

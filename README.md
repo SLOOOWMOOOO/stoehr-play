@@ -1,8 +1,34 @@
 # Stoehr Play
 
-Entertainment-Startseite fürs Auto-Display, Tablet und Laptop: Live-TV, YouTube, später Ladesäulen-Karte und Spiele.
+Statische Entertainment-Seite für Tesla-Browser, Handy und Laptop. Lokal mit `python3 -m http.server 8000 --bind 127.0.0.1` starten und http://127.0.0.1:8000 öffnen. GitHub Pages liefert die Dateien aus dem Hauptverzeichnis von `main` aus.
 
-- Einfache PIN-Sperre im Browser (kein echter Zugriffsschutz).
-- Live-TV mit öffentlich-rechtlichen Streams; Ton-Modus läuft auch weiter, wenn das Bild gestoppt wird.
-- YouTube-Suche braucht einen API-Schlüssel in `config.js` (optional).
-- Läuft als statische Seite über GitHub Pages.
+Die PIN-Sperre dient als einfache Bedienhürde. Der Browser prüft den Hash und merkt sich die Freigabe in der Sitzung. Keine Geheimnisse, personenbezogenen Daten oder Klartext-PINs einchecken. Die YouTube-Suche setzt einen für die jeweilige Domain freigegebenen API-Schlüssel voraus.
+
+## Laden
+
+Die Karte nutzt Leaflet 1.9.4 (Lizenz in `lib/leaflet-LICENSE`) und Kartenkacheln von [OpenStreetMap](https://www.openstreetmap.org/copyright). Ort und PLZ werden lokal gesucht. Erst „Mein Standort“ fragt die Position ab. Die App speichert sie nicht. Der Kartendienst erhält Anfragen für den sichtbaren Ausschnitt.
+
+Die Liste zeigt bis zu 30 Standorte nach Entfernung zur Kartenmitte. Die Leistungsgrenze gilt pro Ladepunkt und berücksichtigt dessen stärksten Stecker. Der Wert sagt nichts über die aktuelle Verfügbarkeit oder die gleichzeitig erreichbare Leistung aus. „Route in Google Maps“ öffnet eine Route zu den Zielkoordinaten. „Ziel teilen“ öffnet auf unterstützten Geräten die Systemauswahl für einen Kartenlink. Eine direkte Verbindung zur Tesla-Navigation besteht nicht.
+
+### Register aktualisieren
+
+Quelle ist [Bundesnetzagentur.de](https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/E-Mobilitaet/Ladesaeulenkarte/start.html), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Stand 08.12.2026 mit 216.599 Ladepunkten. Das Register kann unvollständig sein.
+
+1. CSV außerhalb des Repos speichern.
+2. Im Projektordner `python3 scripts/register.py /pfad/zur/datei.csv` ausführen.
+3. Ausgabe, Datum, Anzahl und Stichproben auf der Karte prüfen. Nur die erzeugte `stations.json` übernehmen.
+
+Der Import berücksichtigt den Status „In Betrieb“, verwirft Koordinaten außerhalb eines groben Deutschland-Rechtecks und gruppiert nach Position, PLZ, Ort und ausgewählten Betreibern. Alle anderen Betreiber erscheinen als „Weitere“. Im aktuellen Export entfällt eine Zeile wegen unplausibler Koordinaten. Die Aktualisierung erfolgt manuell.
+
+## Spiele
+
+„Paare finden“ zählt die Züge für acht Paare. „Lichtfolge“ verlängert die Folge nach jeder richtigen Runde. Rekorde bleiben im lokalen Browserspeicher. Beim Verlassen der Ansicht wird eine laufende Lichtfolge beendet.
+
+## Fahrzeugtest für Live-TV
+
+Video und Spiele nur im Stand nutzen. Die Seite erhält kein verlässliches Fahrsignal. Bei einer unerwarteten Videopause in der sichtbaren Ansicht versucht sie nach 400 ms auf ein Audioelement zu wechseln. Die Medienfreigabe bleibt beim Browser. YouTube-Sender unterstützen diesen Wechsel nicht.
+
+1. Im Stand einen HLS-Sender wie Das Erste auswählen. Ton und Bild prüfen. Manuell pausieren und prüfen, dass der Sender pausiert bleibt.
+2. Im Stand weiter abspielen und „Nur Ton“ aktivieren. Bei der nächsten Fahrt nur den Ton beobachten lassen. Erst nach dem Parken wieder bedienen.
+3. Für einen getrennten Versuch im Stand mit Bild starten. Ein Beifahrer kann beobachten, ob beim Losfahren das Bild stoppt und Ton hörbar bleibt. Während der Fahrt kein Video starten oder wieder einschalten.
+4. Im Stand Fahrzeugsoftware, Sender, Modus, Tonunterbrechung und Hinweise des Browsers festhalten. Keine Fahrzeug- oder Kontokennungen erfassen.
