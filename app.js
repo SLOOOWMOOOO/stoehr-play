@@ -29,7 +29,7 @@ const S=[
  {id:'yt',name:'YouTube',tab:'YouTube',sub:'Videos im Stand'},
  {id:'tv',name:'Live-TV',tab:'Live-TV',sub:'Bild im Stand oder nur Ton'},
  {id:'ev',name:'Ladesäulen',tab:'Laden',sub:'Karte mit Navi'},
- {id:'games',name:'Spiele',tab:'Spiele',sub:'Paare finden & Lichtfolge'}
+ {id:'games',name:'Spiele',tab:'Spiele',sub:'Sunset Sprint, Lagoon Golf & mehr'}
 ];
 
 /* ---------- Theme ---------- */
@@ -61,6 +61,7 @@ $('#pad').onclick=e=>{const b=e.target.closest('button');if(b)press(b.dataset.k)
 addEventListener('keydown',e=>{if($('#lock').classList.contains('gone'))return;if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('del')});
 function activateView(){
  if($('#app').hidden)return;
+ if($('#v-games').classList.contains('act'))window.drawGameCovers();
  if($('#v-ev').classList.contains('act'))window.openChargingMap();
  else window.closeChargingMap();
  if(!$('#v-games').classList.contains('act'))window.pauseGames();

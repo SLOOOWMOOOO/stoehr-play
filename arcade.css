@@ -1,0 +1,60 @@
+.game-shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+.game-cover{overflow:hidden;padding:0;display:grid;grid-template-columns:1fr auto;text-align:left;align-items:center}
+.game-cover canvas{grid-column:span 2;width:100%;display:block}
+.game-cover span{padding:18px 22px}
+.game-cover b,.game-cover small{display:block}
+.game-cover b{font-size:clamp(22px,2.4vw,32px);letter-spacing:-.04em}
+.game-cover small{color:var(--mute);font-size:15px}
+.game-cover i{font:20px/52px system-ui;text-align:center;padding-left:4px;width:52px;color:#332128;border-radius:50%;background:var(--akzent-verlauf);margin-right:20px}
+.game-cover:active{transform:scale(.985)}
+#short-games{margin-top:24px}
+#short-games summary{font-weight:bold;cursor:pointer;padding:15px 4px;margin-bottom:12px}
+@media(max-width:680px){.game-shelf{grid-template-columns:1fr;gap:20px}.game-cover span{padding:12px 16px}.game-cover i{margin-right:14px}}
+body.playing{overflow:hidden;overscroll-behavior:none}
+#arena{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;background:#101522;color:white;font:600 16px system-ui;isolation:isolate;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.game-bar{display:flex;gap:8px;align-items:center;padding:7px 12px}
+.game-bar button,#game-sheet button{border-radius:16px;background:#ffffff16;padding:0 16px;min-height:44px;font-weight:700;touch-action:manipulation}
+.game-bar b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+#field{flex:1;position:relative;min-height:0;overflow:hidden}
+#action{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#game-stats{position:absolute;top:10px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:9px 16px;border-radius:22px;background:#091325cd;pointer-events:none;font-size:clamp(13px,2vw,17px);font-variant-numeric:tabular-nums}
+#game-sheet{position:absolute;inset:0;background:#0004;display:flex;overflow:auto;padding:14px;overscroll-behavior:contain}
+#game-sheet>div{margin:auto;padding:clamp(18px,3vw,32px);width:min(450px,100%);background:#121b2af2;box-shadow:0 20px 70px #0006;border:1px solid #ffffff25;border-radius:28px;text-align:center}
+#game-sheet h2{margin:8px 0;font-size:clamp(26px,4vw,40px)}
+#game-sheet small{color:#ffc57c;letter-spacing:.08em;text-transform:uppercase}
+#game-sheet p{color:#e0e7f2;line-height:1.45;font-weight:500;margin:12px 0 18px}
+#game-sheet #game-go{background:#ffad98;color:#201522;width:100%;margin:12px 0 8px;min-height:50px}
+#stage-picker{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+#stage-picker button{display:grid;place-content:center;padding:5px;font-size:15px}
+#stage-picker span{font-size:11px;color:#ffca68}
+#stage-picker [aria-pressed=true]{box-shadow:inset 0 0 0 2px #ffad98;background:#ffad9820}
+#stage-picker :disabled{opacity:.42;cursor:default}
+#game-sheet button:active,.game-bar button:active{background:#ffffff35}
+@media(max-width:560px),(max-height:500px){
+ .game-bar{font-size:13px;padding:4px;gap:4px}
+ .game-bar button,#game-sheet button{padding:0 10px}
+ #game-sheet{font-size:14px}
+}
+@media(max-height:500px) and (min-width:580px){
+ #game-sheet>div{width:min(700px,100%);padding:10px 18px}
+ #stage-picker{grid-template-columns:repeat(6,1fr)}
+ #game-sheet h2{font-size:23px;margin:4px}
+ #game-sheet p{margin:6px}
+ #game-sheet #game-go{min-height:44px;margin:8px 0 0}
+}
+#garage{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}
+#garage button{font-size:14px;padding:8px 0;border-radius:12px;border-top:3px solid var(--paint)}
+#garage button[aria-pressed=true]{background:#ffffff30;box-shadow:inset 0 0 0 1px var(--paint)}
+#garage button:disabled{opacity:.55}
+#garage span{display:block;color:#ced6e3;font-size:12px}
+#action:focus{outline:none}
+@media(max-width:680px){
+ #v-games h2{margin:18px 0}
+ .game-cover canvas{height:min(45vw,22dvh);object-fit:cover}
+ .game-cover span{padding:10px 16px}
+}
+@media(max-height:500px) and (min-width:580px){
+ #garage{margin-top:5px}
+ #garage button{min-height:40px;padding:3px}
+ #garage span{display:inline;margin-left:6px}
+}

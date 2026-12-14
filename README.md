@@ -24,7 +24,13 @@ Der Import berücksichtigt den Status „In Betrieb“, verwirft Koordinaten au�
 
 ## Spiele
 
-„Paare finden“ zählt die Züge für acht Paare. „Lichtfolge“ verlängert die Folge nach jeder richtigen Runde. Rekorde bleiben im lokalen Browserspeicher. Beim Verlassen der Ansicht wird eine laufende Lichtfolge beendet.
+**Sunset Sprint** hat sechs Zeitrennen. Auf dem Spielfeld den Finger nach links oder rechts bewegen oder die Pfeiltasten verwenden. Die Fahrzeuge beschleunigen automatisch. Türkise Felder aktivieren den Turbo. Kontakt mit dem Verkehr kostet Tempo und eine Sekunde. Coral und Glacier sind sofort wählbar. Fünf Rennsterne schalten Volt frei.
+
+**Lagoon Golf** bietet zwölf Bahnen. An einer beliebigen Stelle in Schlagrichtung ziehen und loslassen. Die Länge bestimmt die Stärke. Zum Abbrechen vor dem Loslassen zum Ausgangspunkt zurückziehen. Sand bremst, Wasser setzt den Ball zurück und lila Portale verbinden getrennte Abschnitte. Wer Par erreicht oder unterbietet, erhält drei Sterne.
+
+Beide Spiele laufen mit Canvas und Vanilla JavaScript. Der nächste Abschnitt wird nach einem erfolgreichen Abschluss freigeschaltet. Bestwerte, Sterne und Fahrzeugwahl werden im jeweiligen Browser gespeichert. Beim Wechsel in den Hintergrund pausiert das Spiel. „‹ Spiele“ verlässt die laufende Runde. Escape pausiert und schließt bei erneutem Drücken die Spielansicht.
+
+Unter Kurzspiele bleiben beide bisherigen Spiele verfügbar. „Paare finden“ zählt die Züge für acht Paare. „Lichtfolge“ verlängert die Folge nach jeder richtigen Runde. Rekorde bleiben im lokalen Browserspeicher. Beim Verlassen der Ansicht wird eine laufende Lichtfolge beendet.
 
 ## Fahrzeugtest für Live-TV
 

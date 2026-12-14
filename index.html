@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="lib/leaflet.css">
 <link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="arcade.css?v=1">
 </head>
 <body>
 
@@ -120,6 +121,17 @@
   </section>
   <section class="view" id="v-games">
     <h2>Spiele</h2>
+    <div class="game-shelf">
+      <button class="game-cover neu" data-open="drive">
+        <canvas width="840" height="460" aria-hidden="true"></canvas>
+        <span><b>Sunset Sprint</b><small>Zeitrallye · 6 Strecken</small></span><i>▶</i>
+      </button>
+      <button class="game-cover neu" data-open="golf">
+        <canvas width="840" height="460" aria-hidden="true"></canvas>
+        <span><b>Lagoon Golf</b><small>Minigolf · 12 Bahnen</small></span><i>▶</i>
+      </button>
+    </div>
+    <details id="short-games"><summary>Kurzspiele · Paare finden & Lichtfolge</summary>
     <div class="arcade">
       <div id="choices">
         <button class="btn" data-game="pairs">Paare finden</button>
@@ -129,6 +141,31 @@
         <div id="score" role="status"></div>
         <div id="board"></div>
         <div class="game-footer"><span id="record"></span><button class="btn" id="restart">Neu starten</button></div>
+      </div>
+    </div>
+    </details>
+    <div id="arena" hidden role="dialog" aria-modal="true" aria-label="Spiel">
+      <div class="game-bar">
+        <button id="leave-game" aria-label="Zur Spieleauswahl">‹ Spiele</button>
+        <b id="stage-title"></b>
+        <button id="sound-game" aria-label="Spielton">Ton aus</button>
+        <button id="pause-game" aria-label="Pause">Ⅱ</button>
+      </div>
+      <div id="field">
+        <canvas id="action"></canvas>
+        <div id="game-stats"></div>
+        <div id="game-sheet">
+          <div>
+            <small id="game-kicker"></small>
+            <h2 id="game-title"></h2>
+            <p id="game-info"></p>
+            <div id="stage-picker"></div>
+            <div id="garage" aria-label="Fahrzeug wählen"></div>
+            <button id="game-go"></button>
+            <button id="game-again">Neu starten</button>
+            <button id="game-levels">Level wählen</button>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -141,6 +178,9 @@
 <script src="lib/leaflet.js"></script>
 <script src="charging.js?v=11"></script>
 <script src="games.js"></script>
-<script src="app.js?v=10"></script>
+<script src="drive.js?v=1"></script>
+<script src="golf.js?v=1"></script>
+<script src="arcade.js?v=1"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>
