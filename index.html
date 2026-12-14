@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="lib/leaflet.css">
 <link rel="stylesheet" href="style.css?v=11">
-<link rel="stylesheet" href="arcade.css?v=1">
+<link rel="stylesheet" href="arcade.css?v=2">
 </head>
 <body>
 
@@ -123,11 +123,11 @@
     <h2>Spiele</h2>
     <div class="game-shelf">
       <button class="game-cover neu" data-open="drive">
-        <canvas width="840" height="460" aria-hidden="true"></canvas>
+        <canvas width="840" height="460" aria-hidden="true"></canvas><em></em>
         <span><b>Sunset Sprint</b><small>Zeitrallye · 6 Strecken</small></span><i>▶</i>
       </button>
       <button class="game-cover neu" data-open="golf">
-        <canvas width="840" height="460" aria-hidden="true"></canvas>
+        <canvas width="840" height="460" aria-hidden="true"></canvas><em></em>
         <span><b>Lagoon Golf</b><small>Minigolf · 12 Bahnen</small></span><i>▶</i>
       </button>
     </div>
@@ -158,6 +158,7 @@
           <div>
             <small id="game-kicker"></small>
             <h2 id="game-title"></h2>
+            <div id="versus"><button>Solo</button><button>Duell zu zweit</button></div>
             <p id="game-info"></p>
             <div id="stage-picker"></div>
             <div id="garage" aria-label="Fahrzeug wählen"></div>
@@ -178,9 +179,9 @@
 <script src="lib/leaflet.js"></script>
 <script src="charging.js?v=11"></script>
 <script src="games.js"></script>
-<script src="drive.js?v=1"></script>
-<script src="golf.js?v=1"></script>
-<script src="arcade.js?v=1"></script>
+<script src="drive.js?v=2"></script>
+<script src="golf.js?v=2"></script>
+<script src="arcade.js?v=2"></script>
 <script src="app.js?v=12"></script>
 </body>
 </html>

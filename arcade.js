@@ -5,9 +5,10 @@
   const sheet = el('game-sheet'), picker = el('stage-picker');
   let kind, game, run, index, mode='closed', width, height, last, frame, pointer;
   let audio, sound=false, trigger, opener, covers=false;
+  let duel=false, firstResult=null, accumulator=0, motor;
   let vehicle=0, saves = {};
   try { saves = JSON.parse(localStorage.getItem('sp-campaigns-1')) || {} } catch {}
-  vehicle = Number.isInteger(saves.vehicle) && games.drive.cars[saves.vehicle] ? saves.vehicle : 0;
+  vehicle = Number.isInteger(saves.vehicle) && games.drive?.cars[saves.vehicle] ? saves.vehicle : 0;
   function persist() {
     try { localStorage.setItem('sp-campaigns-1',JSON.stringify(saves)) } catch {}
   }
@@ -29,13 +30,24 @@
     if (!Audio) return;
     audio ||= new Audio();
     audio.resume();
+    if(!motor){
+      const osc=audio.createOscillator(),gain=audio.createGain(),filter=audio.createBiquadFilter();
+      osc.type='sawtooth';gain.gain.value=0;filter.frequency.value=230;
+      osc.connect(filter).connect(gain).connect(audio.destination);osc.start();
+      motor={osc,gain};
+    }
     sound = !sound;
+    if(!sound)motor.gain.gain.value=0;
     el('sound-game').textContent = sound?'Ton an':'Ton aus';
     tone(620);
   };
 
   function paint() {
     game.draw(ctx,run,width,height);
+    if(motor && sound && mode==='active' && kind==='drive'){
+      motor.osc.frequency.setTargetAtTime(38+run.speed*1.35,audio.currentTime,.045);
+      motor.gain.gain.setTargetAtTime(.019+run.speed*.00014,audio.currentTime,.05);
+    }
     const stats = game.stats(run);
     if (el('game-stats').textContent!==stats) el('game-stats').textContent=stats;
   }
@@ -57,6 +69,11 @@
   }
   function panel(state,caption,title,text,button,action) {
     mode = state;
+    if(motor)motor.gain.gain.setTargetAtTime(0,audio.currentTime,.025);
+    el('versus').hidden=state!=='pick';
+    el('game-stats').hidden=true;
+    sheet.dataset.state=state;
+    el('pause-game').hidden=true;
     cancelAnimationFrame(frame);
     cancelInput();
     sheet.hidden = false;
@@ -66,21 +83,25 @@
     el('game-info').textContent = text;
     el('game-go').textContent = button;
     trigger = action;
-    el('game-again').hidden = state==='pick' || state==='lost';
+    el('game-again').hidden = state==='pick' || state==='lost' || state==='swap' || (duel&&state==='paused');
     el('garage').hidden = state!=='pick'||kind!=='drive';
     picker.hidden = state!=='pick';
     el('game-levels').hidden = state==='pick' || button==='Level wählen';
+    el('game-again').textContent=state==='duel'?'Revanche':'Neu starten';
     sheet.scrollTop = 0;
   }
   function choose(i) {
     index = i;
-    run = game.create(i,tone,vehicle);
+    firstResult=null;
+    newRun();
+    if(kind==='drive')loadArt(['sunset','peaks','neon'][index%3]);
+    el('versus').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j===Number(duel)));
     const best = record(i);
     const name = game.levels[i];
-    el('stage-title').textContent = (i+1)+' · '+name;
+
     panel('pick',game.name+' · '+(i+1)+' / '+game.levels.length,name,
       game.guide(run)+(best?' Bestwert: '+game.format(best.score)+'.':''),
-      kind==='drive'?'Rennen starten':'Abschlag',start);
+      duel?'Spieler 1 starten':kind==='drive'?'Rennen starten':'Abschlag',start);
     const garage = el('garage');
     garage.replaceChildren();
     if (game.cars) {
@@ -115,38 +136,57 @@
     });
     resize();
   }
+  function newRun() {
+    run=game.create(index,tone,vehicle);
+    run.ghost=duel?null:record(index)?.trace;
+    el('stage-title').textContent=(duel?'P'+(firstResult?2:1)+' · ':'')+(index+1)+' · '+game.levels[index];
+  }
   function finish(result) {
-    if (result.stars) {
-      const best = record(index);
-      if (!best || result.score<best.score) {
-        saves[kind+index] = result;
-        persist();
-      }
-      tone(880,.45);
-      const end = index===game.levels.length-1;
-      panel('won',stars(result.stars),end?'Serie geschafft!':'Ziel erreicht',
-        game.format(result.score)+' · Bestwert '+game.format(record(index).score),
-        end?'Level wählen':'Weiter zu '+game.levels[index+1],()=>choose(end?index:index+1));
-    } else {
-      tone(115,.4);
-      panel('lost',game.name,'Zeit abgelaufen',result.message,'Erneut versuchen',restart);
+    const best=record(index);
+    const success=result.stars>0;
+    if(success && (!best || result.score<best.score || (result.score===best.score&&!best.trace&&result.trace))){
+      saves[kind+index]=result;
+      persist();
     }
+    const label=result=>result.stars?game.format(result.score):'Zeit abgelaufen';
+    tone(success?880:115,.4);
+    if(duel && !firstResult){
+      firstResult=result;
+      panel('swap','Spieler 1 · '+label(result),'Spieler 2 ist dran',
+        'Gebt das Gerät weiter. Ihr spielt denselben Abschnitt unter gleichen Bedingungen.',
+        'Spieler 2 starten',restart);
+      return;
+    }
+    const end=index===game.levels.length-1;
+    const advance=end||!record(index)?'Level wählen':'Weiter zu '+game.levels[index+1];
+    const next=()=>choose(end||!record(index)?index:index+1);
+    if(duel){
+      const a=firstResult.score??Infinity, b=result.score??Infinity;
+      const title=a===b?'Unentschieden':a<b?'Spieler 1 gewinnt':'Spieler 2 gewinnt';
+      panel('duel','Duell · '+game.levels[index],title,
+        'Spieler 1 · '+label(firstResult)+'  /  Spieler 2 · '+label(result),advance,next);
+    }else if(success) {
+      const title=end?'Serie geschafft!':kind==='golf'&&result.score===1?'Hole-in-one!':best&&result.score<best.score?'Neuer Rekord!':'Ziel erreicht';
+      panel('won',stars(result.stars),title,game.format(result.score)+' · Bestwert '+game.format(record(index).score),advance,next);
+    }else panel('lost',game.name,'Zeit abgelaufen',result.message,'Erneut versuchen',restart);
   }
   function tick(now) {
-    if (mode!=='active') return;
-    let elapsed = Math.min(.09,(now-last)/1000);
-    last = now;
-    while (elapsed>0) {
-      const dt = Math.min(1/120,elapsed);
-      const result = game.step(run,dt);
-      if (result) { paint(); finish(result); return }
-      elapsed -= dt;
+    if(mode!=='active')return;
+    accumulator+=Math.max(0,Math.min(.12,(now-last)/1000));
+    last=now;
+    while(accumulator>=1/120){
+      const result=game.step(run,1/120);
+      accumulator-=1/120;
+      if(result){paint();finish(result);return}
     }
     paint();
-    frame = requestAnimationFrame(tick);
+    frame=requestAnimationFrame(tick);
   }
   function start() {
     mode = 'active';
+    accumulator=0;
+    el('game-stats').hidden=false;
+    el('pause-game').hidden=false;
     sheet.hidden = true;
     el('pause-game').disabled = false;
     canvas.tabIndex = -1;
@@ -154,7 +194,10 @@
     last = performance.now();
     frame = requestAnimationFrame(tick);
   }
-  function restart() { run = game.create(index,tone,vehicle); start() }
+  function restart() {
+    if(mode==='duel')firstResult=null;
+    newRun();start();
+  }
   function pause() {
     if (mode==='active') panel('paused',game.name,'Pause',game.guide(run),'Weiterspielen',start);
   }
@@ -162,8 +205,10 @@
     if (mode==='closed') return;
     cancelAnimationFrame(frame);
     cancelInput();
+    if(motor)motor.gain.gain.setTargetAtTime(0,audio.currentTime,.025);
     mode='closed';
     arena.hidden = true;
+    renderCovers();
     document.body.classList.remove('playing');
     for (const node of document.querySelectorAll('header,nav,#v-games>:not(#arena)')) node.inert=false;
     opener.focus({preventScroll:true});
@@ -174,19 +219,58 @@
     if (document.hidden) pause();
     else close();
   };
-  window.drawGameCovers = () => {
-    if (covers) return;
-    covers = true;
-    document.querySelectorAll('[data-open]').forEach(button=>{
-      const g = games[button.dataset.open];
+  const art=window.arcadeArt={};
+  function renderCovers() {
+    for(const button of document.querySelectorAll('[data-open]')){
+      const id=button.dataset.open,g=games[id];
+      if(!g){
+        button.querySelector('em').textContent='Erneut laden';
+        continue;
+      }
       g.cover(button.querySelector('canvas').getContext('2d'));
-    });
+      const score=g.levels.reduce((sum,_,i)=>sum+(saves[id+i]?.stars||0),0);
+      button.querySelector('em').textContent='★ '+score+' / '+g.levels.length*3;
+    }
+  }
+  function loadArt(name) {
+    if(art[name])return;
+    const img=art[name]=new Image();
+    img.onload=()=>{
+      if(name==='sunset'||name==='lagoon')renderCovers();
+      if(mode!=='closed'&&mode!=='active')paint();
+    };
+    img.src='art/'+name+'.jpg';
+  }
+  function recover(button,openOnSuccess) {
+    const id=button.dataset.open;
+    if(games[id]||button.disabled)return;
+    const script=document.createElement('script');
+    button.disabled=true;
+    button.querySelector('em').textContent='Lädt …';
+    script.src=document.querySelector('script[src^="'+id+'.js"]').src;
+    script.onload=script.onerror=()=>{
+      button.disabled=false;
+      games[id]=id==='drive'?window.SunsetSprint:window.LagoonGolf;
+      renderCovers();
+      if(openOnSuccess&&games[id]&&mode==='closed'&&button.offsetWidth)button.click();
+    };
+    document.head.append(script);
+  }
+  window.drawGameCovers=()=>{
+    if(covers)return;
+    covers=true;
+    renderCovers();
+    loadArt('sunset');loadArt('lagoon');
+    document.querySelectorAll('[data-open]').forEach(button=>recover(button,false));
   };
   document.querySelectorAll('[data-open]').forEach(button=>{
     button.onclick = () => {
+      if(!games[button.dataset.open])return recover(button,true);
       shortPause();
       opener = button;
       kind = button.dataset.open;
+      arena.dataset.game=kind;
+      duel=false;
       game = games[kind];
       arena.hidden = false;
       document.body.classList.add('playing');
@@ -195,6 +279,9 @@
       choose(next<0?game.levels.length-1:next);
       el('game-go').focus({preventScroll:true});
     };
+  });
+  el('versus').querySelectorAll('button').forEach((button,j)=>{
+    button.onclick=()=>{duel=!!j;choose(index)};
   });
   el('game-go').onclick = ()=>trigger();
   el('game-again').onclick = restart;
@@ -212,6 +299,17 @@
     }
   });
   document.addEventListener('keyup',e=>{if(mode==='active') game.key?.(run,e.key,false)});
+  // A held steering finger can be released over a result button after the race ends.
+  // Only accept a touch click on a sheet if that gesture also began on the sheet.
+  let startedOnTrack=false;
+  arena.addEventListener('pointerdown',e=>{startedOnTrack=e.target===canvas},true);
+  sheet.addEventListener('click',e=>{
+    if(startedOnTrack && e.detail>0){
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  },true);
+  canvas.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
   for (const event of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture']) {
     canvas.addEventListener(event,e=>{
       if (mode!=='active') return;

@@ -58,3 +58,44 @@ body.playing{overflow:hidden;overscroll-behavior:none}
  #garage button{min-height:40px;padding:3px}
  #garage span{display:inline;margin-left:6px}
 }
+.game-cover{position:relative}
+.game-cover em{position:absolute;top:14px;left:14px;font:750 14px system-ui;color:#ffe58e;background:#091425cf;border:1px solid #fff3;backdrop-filter:blur(8px);padding:7px 12px;border-radius:20px}
+#arena{--accent:#69f5ff;--surface:#16132a;--tint:#383052}
+#arena[data-game=golf]{--accent:#c6fa75;--surface:#082c2a;--tint:#184742}
+#game-sheet{background:linear-gradient(120deg,#06192766,transparent 90%)}
+#game-sheet>div{background:linear-gradient(145deg,var(--tint),var(--surface) 52%);border:1px solid #ffffff36;box-shadow:0 12px 48px #0006}
+#game-sheet #game-go{background:var(--accent);color:#062032}
+#stage-picker [aria-pressed=true],#garage button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent);background:#ffffff1a}
+#game-sheet [aria-pressed=true]{color:var(--accent)}
+#game-sheet small{color:var(--accent);font-weight:800}
+#game-sheet[data-state=won] small{font-size:30px;color:#ffdf80}
+#versus{display:flex;padding:4px;background:#0003;border-radius:16px;margin:12px auto 0}
+#versus button{flex:1;background:transparent;padding:0 4px;font-size:15px}
+#versus button[aria-pressed=true]{background:#ffffff1f;border-radius:12px}
+#game-stats{border:1px solid #ffffff3b;box-shadow:0 3px 14px #0003;color:white;letter-spacing:.015em}
+#arena[data-game=drive] #game-stats{background:#100f26e0}
+#arena[data-game=golf] #game-stats{background:#052825ed}
+#game-sheet p{font-size:15px}
+#game-sheet button:focus-visible{outline:2px solid white;outline-offset:2px}
+#game-sheet button:active{transform:scale(.97)}
+@media(max-height:500px) and (min-width:580px){
+ #game-sheet[data-state=pick]>div{display:grid;grid-template-columns:1fr 1.3fr;gap:6px 16px}
+ #game-sheet[data-state=pick] #game-kicker,#game-sheet[data-state=pick] h2,#versus,#game-sheet[data-state=pick] #game-info{grid-column:1}
+ #game-sheet[data-state=pick] #stage-picker{grid-column:2;grid-row:1/4;align-self:center;grid-template-columns:repeat(3,1fr)}
+ #arena[data-game=golf] #stage-picker{grid-template-columns:repeat(4,1fr);grid-row:1/5}
+ #garage{grid-column:2;grid-row:4;align-self:center}
+ #game-sheet[data-state=pick] #game-go{grid-column:1/-1}
+ #game-sheet p{font-size:12px}
+ #versus{margin:0;width:100%}
+ #versus button{font-size:13px}
+}
+@media(min-width:1050px) and (min-height:580px){
+ #game-sheet[data-state=pick]>div{margin-left:4vw;width:390px;padding:20px}
+ #game-sheet[data-state=pick]{background:linear-gradient(90deg,#050c1ebe,transparent 68%)}
+}
+@media(max-width:365px){
+ #game-stats{font-size:12px;padding-inline:8px}
+ #game-sheet>div{padding:12px}
+ #game-sheet p{font-size:14px}
+ #garage button{font-size:13px}
+}
