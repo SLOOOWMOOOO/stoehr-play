@@ -93,6 +93,7 @@
     el('game-title').textContent = title;
     el('game-info').textContent = text;
     el('game-go').textContent = button;
+    el('game-go').disabled = false;
     trigger = action;
     el('game-again').hidden = state==='pick' || state==='lost' || state==='swap' || (duel&&state==='paused');
     el('garage').hidden = state!=='pick'||kind!=='drive';
@@ -167,15 +168,16 @@
       for(let j=world.start;j<world.start+world.count;j++){
         if(record(j)){completed++;stars+=record(j).stars}
       }
-      b.disabled=world.start>0&&!record(world.start-1);
+      const locked=world.start>0&&!record(world.start-1);
+      b.classList.toggle('locked',locked);
       title.textContent=world.name;
       detail.textContent=world.difficulty+' · '+completed+'/'+world.count+(kind!=='golf'?' Level':' Bahnen');
-      status.textContent=b.disabled?'Gesperrt':'★ '+stars+'/'+world.count*3;
+      status.textContent=locked?'🔒 Ansehen':'★ '+stars+'/'+world.count*3;
       b.setAttribute('aria-current',run.chapter===world);
       b.style.setProperty('--image','url("art/'+(world.art||world.name.toLowerCase())+'.jpg")');
       b.style.setProperty('--color',world.accent);
       b.append(title,detail,status);
-      b.onclick=()=>choose(world.start+Math.min(completed,world.count-1));
+      b.onclick=()=>choose(locked?world.start:world.start+Math.min(completed,world.count-1));
       list.append(b);
     }
   }
@@ -230,6 +232,14 @@
         };
         garage.append(b);
       });
+    }
+    if(i>0&&!record(i-1)){
+      const go=el('game-go');
+      go.disabled=true;
+      go.textContent='🔒 Gesperrt';
+      el('game-info').textContent=world&&world.start===i&&i>0
+        ?'Diese Welt ist noch gesperrt. Schließe zuerst '+game.chapterOf(i-1).name+' ab. Bei „Ton an“ kannst du die Musik schon anhören.'
+        :'Dieses Level ist noch gesperrt. Schaffe zuerst das Level davor.';
     }
     picker.replaceChildren();
     game.levels.forEach((name,n)=>{
