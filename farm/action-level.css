@@ -1,0 +1,36 @@
+#arcade.dark-action{font-family:Nunito,system-ui,sans-serif;color:#e6e7f2;background:#070b13;--action-accent:#bd9bfb}
+.dark-action button{font:800 12px Nunito,system-ui;cursor:pointer}
+.night-hud{position:absolute;top:max(20px,env(safe-area-inset-top));left:max(24px,env(safe-area-inset-left));right:max(24px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:flex-start;gap:20px;pointer-events:none}
+.night-title{display:flex;flex-direction:column;gap:3px;text-shadow:0 2px 9px #000}
+.night-title small{color:#b7a2d8;font-size:9px;font-weight:900;letter-spacing:.22em}.night-title strong{font-size:21px;letter-spacing:.09em}.night-title>span{font-size:11px;color:#b7bfcb}
+.night-survival{display:flex;align-items:center;gap:9px;padding:8px 10px;background:#0e1422ce;border:1px solid #8589b22b;border-radius:7px;pointer-events:auto}
+#actionHealth{color:#c5a2eb;font-size:13px;letter-spacing:3px;white-space:nowrap}
+.night-survival button{border:0;border-left:1px solid #ffffff1a;background:transparent;color:#d8d9e9;padding:3px 9px;min-height:28px}
+#actionLight[aria-pressed=false]{opacity:.5}.night-score{position:absolute;top:102px;right:26px;color:#9fabbc;font-size:10px;letter-spacing:.12em}
+.action-vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 56%,transparent 33%,#02040b55 75%,#02040bba 100%)}
+#actionDamage{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse,transparent 40%,#c3355b 100%)}
+#actionMessage{position:absolute;top:16%;left:50%;transform:translateX(-50%);opacity:0;transition:opacity .4s;color:#d7d5e9;font-size:12px;letter-spacing:.025em;text-shadow:0 2px 9px #000;max-width:80%;text-align:center;pointer-events:none}
+#actionMessage.visible{opacity:1}#actionPrompt{position:absolute;bottom:18%;left:50%;transform:translateX(-50%)}
+#actionInteract{color:#eddefe;background:#291d41e8;border:1px solid #b58be180;border-radius:5px;padding:12px 20px;box-shadow:0 3px 20px #0005;white-space:nowrap}
+.night-hint{position:absolute;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);color:#b8b6cebb;font-size:10px;text-align:center;max-width:85%;white-space:nowrap;pointer-events:none;transition:opacity 1s}
+.help-hidden .night-hint,.help-hidden .touch-hints{opacity:0}
+.dark-action #actionPanel{background:#070a14c9;backdrop-filter:blur(7px)}
+.dark-action #actionPanel>div{background:linear-gradient(145deg,#202137,#111827);border:1px solid #ada0d138;border-radius:10px;box-shadow:0 25px 100px #0009}
+.dark-action #actionPanelKicker{color:#bfa0e9}.dark-action #actionPanelTitle{font-size:32px}
+.dark-action #actionPanelText{color:#aeb4c8;line-height:1.7}
+.dark-action #actionPanel button{background:#aa8dd9;color:#111526;border:1px solid #c4abe9;border-radius:5px}
+.dark-action #actionPanel #actionHome{color:#d6cee6!important}
+.dark-action #actionStick,.dark-action #actionAimStick{position:absolute;width:88px;height:88px;transform:translate(-50%,-50%);border:1px solid #c3b0e866;border-radius:50%;background:radial-gradient(circle,#bfa4e82a 0 24%,#35314a22 25%);pointer-events:none}
+.dark-action #actionAimStick{border-color:#e6d0a366;background:radial-gradient(circle,#f6dfad33 0 24%,#35314a22 25%)}
+#actionAimStick[hidden],#actionInteract[hidden]{display:none}.touch-hints{display:none}
+@media(pointer:coarse){.touch-hints{display:flex;position:absolute;bottom:14%;left:8%;right:8%;justify-content:space-between;font-size:9px;color:#a79cb779;letter-spacing:.16em;pointer-events:none}.night-hint{display:none}}
+@media(max-width:600px){.night-hud{top:max(12px,env(safe-area-inset-top));left:14px;right:14px;gap:8px}.night-title strong{font-size:15px}.night-title small{font-size:8px}.night-title>span{font-size:9px;max-width:160px}.night-survival{gap:2px;padding:5px}.night-survival button{font-size:10px;padding:2px 6px;min-height:32px}#actionHealth{font-size:9px;letter-spacing:1px}.night-score{top:89px;right:16px;font-size:9px}.dark-action #actionPanel>div{padding:26px;width:min(360px,78vw)}#actionMessage{font-size:11px;top:17%;width:85%}#actionPrompt{bottom:22%}}
+@media(prefers-reduced-motion:reduce){#actionMessage,.night-hint{transition:none}}
+.dark-action #actionPause{background:transparent;color:#d8d9e9;border:0;border-left:1px solid #ffffff1a;border-radius:0;padding:3px 9px;font-size:17px;min-height:28px}
+.dark-action button:focus-visible{outline:2px solid #d2b9fa;outline-offset:4px}
+.dark-action [hidden]{display:none!important}
+
+#arcade .action-vol{display:grid;gap:9px;margin:4px 0 16px;text-align:left}#arcade .action-vol label{display:grid;grid-template-columns:78px 1fr 30px;align-items:center;gap:10px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#d9d2ec}#arcade .action-vol input{width:100%;accent-color:#bc7aff;margin:0}#arcade .action-vol output{font-variant-numeric:tabular-nums;text-align:right;color:#fff;font-weight:800}
+
+#actionWeapons{position:absolute;left:24px;bottom:60px;display:flex;gap:8px}#actionWeapons button{color:#aeb9c6;background:#101c27d9;border:1px solid #66738666;padding:10px 14px;border-radius:5px}#actionWeapons button.selected{border-color:#d4b67d;color:#f3dfba}#actionWeapons button:disabled{opacity:.4}#actionInventory{position:absolute;left:26px;top:108px;font-size:10px;color:#c4c1b6;max-width:60%;text-shadow:0 2px 5px #000}.night-hint{white-space:normal;width:90%}
+@media(max-width:600px){#actionWeapons{left:14px;bottom:42px}#actionWeapons button{padding:9px;font-size:10px}#actionInventory{left:14px;top:94px;max-width:65%;font-size:9px}}

@@ -6,10 +6,10 @@
 <title>Stoehr Play</title>
 <meta name="claude:search" content="Eine persönliche Entertainment-Startseite für das Auto-Display und den Laptop, geschützt mit einer PIN-Tastatur. Große Touch-Kacheln führen zu YouTube mit Suche und Weiterschauen, Live-TV mit deutschen Sendern und Nur-Ton-Modus, einer Ladesäulen-Karte und Spielen. Neumorphes Design mit abgerundeten Karten, Lachs-Akzent, schwebender Pill-Tabbar sowie hellem und dunklem Modus, ähnlich einem Infotainment-Launcher.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="lib/leaflet.css">
 <link rel="stylesheet" href="style.css?v=12">
-<link rel="stylesheet" href="arcade.css?v=7">
+<link rel="stylesheet" href="arcade.css?v=8">
 <link rel="stylesheet" href="memory.css?v=1">
 </head>
 <body>
@@ -131,6 +131,10 @@
         <canvas width="840" height="460" aria-hidden="true"></canvas><em></em>
         <span><b>Memory</b><small>5 Welten · 100 Level</small></span><i>▶</i>
       </button>
+      <a class="game-cover neu" href="farm/">
+        <img src="farm/cover.jpg" alt="" loading="lazy"><em>3D · Neu</em>
+        <span><b>Kleine Welt</b><small>Farm, Dorf &amp; Action</small></span><i>▶</i>
+      </a>
       <button class="game-cover neu" data-open="golf">
         <canvas width="840" height="460" aria-hidden="true"></canvas><em></em>
         <span><b>Lagoon Golf</b><small>5 Kapitel · 112 Bahnen</small></span><i>▶</i>
@@ -175,14 +179,21 @@
           </div>
         </div>
         <div id="game-menu" hidden>
-          <div class="menu-card">
-            <header class="menu-head">
-              <button id="menu-back" hidden>‹ Zurück</button>
-              <div><small id="menu-kicker"></small><h2 id="menu-title"></h2></div>
-              <span id="menu-coins" title="Münzen"></span>
-            </header>
+          <div class="gm-bg" aria-hidden="true"><div class="gm-art"></div><div class="gm-art gm-art-next"></div><div class="gm-motes"></div></div>
+          <div class="gm-top">
+            <div class="gm-brand"><span class="gm-mark"></span><span>Stoehr Play</span></div>
+            <div class="gm-tabs" id="gm-tabs" role="navigation" aria-label="Spielmenü"></div>
+            <span id="menu-coins" class="gm-coins" title="Münzen"></span>
+          </div>
+          <section class="gm-hero" id="gm-hero"></section>
+          <section class="gm-panel" id="gm-panel" hidden>
+            <div class="gm-panel-head"><div><small id="menu-kicker"></small><h2 id="menu-title"></h2></div><button id="menu-back" aria-label="Schließen"></button></div>
             <div id="menu-body"></div>
-            <button id="menu-leave">Spiel verlassen</button>
+          </section>
+          <div class="gm-bottom">
+            <button id="menu-leave" class="gm-ghost"></button>
+            <div class="gm-dots" id="gm-dots"></div>
+            <button id="gm-now" class="gm-now"></button>
           </div>
         </div>
       </div>
@@ -200,7 +211,7 @@
 <script src="memory.js?v=1"></script>
 <script src="golf.js?v=3"></script>
 <script src="music.js?v=2"></script>
-<script src="arcade.js?v=8"></script>
-<script src="app.js?v=16"></script>
+<script src="arcade.js?v=9"></script>
+<script src="app.js?v=17"></script>
 </body>
 </html>

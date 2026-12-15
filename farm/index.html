@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <title>Kleine Welt · Farm, Dorf & Action</title>
+    <meta name="description" content="Deine Spielwelten: Farm aufbauen, das Dorf entdecken oder in ACTION den nächsten Arcade-Rekord holen." />
+    <meta property="og:title" content="Kleine Welt · Farm, Dorf & Action" />
+    <meta property="og:description" content="Deine Spielwelten: Farm aufbauen, das Dorf entdecken oder in ACTION den nächsten Arcade-Rekord holen." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="./cover.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%83%3C/text%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./lib/three/three.module.js",
+          "three/addons/": "./lib/three/jsm/"
+        }
+      }
+    </script>
+    <style>
+      :root {
+        --ink: #3a2a1c;
+        --cream: rgba(255, 250, 240, 0.94);
+        --blue: #5aa9e6;
+        --blue-soft: #dcecf8;
+        --orange: #f08a24;
+        --shadow: 0 6px 18px rgba(80, 45, 10, 0.18);
+      }
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #f6d7a7; }
+      body { font-family: "Nunito", ui-rounded, system-ui, sans-serif; color: var(--ink); user-select: none; -webkit-user-select: none; touch-action: none; }
+      canvas#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
+      .hud { position: fixed; top: 14px; left: 14px; right: 14px; display: flex; gap: 10px; align-items: center; pointer-events: none; z-index: 5; }
+      .pill { background: var(--cream); border-radius: 999px; padding: 8px 16px; font-weight: 900; font-size: 20px; box-shadow: var(--shadow); display: inline-flex; gap: 8px; align-items: center; transition: transform 0.15s ease; }
+      .pill.bump { transform: scale(1.12); }
+      .pill small { font-weight: 800; font-size: 14px; opacity: 0.6; }
+      .spacer { flex: 1; }
+      #goal { display: none; position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--cream); padding: 10px 20px; border-radius: 16px; font-weight: 800; font-size: 16px; box-shadow: var(--shadow); max-width: calc(100% - 32px); text-align: center; pointer-events: none; z-index: 5; }
+      #toast { position: fixed; left: 50%; top: 76px; transform: translate(-50%, -12px); background: var(--blue); color: #fff; padding: 10px 22px; border-radius: 999px; font-weight: 900; font-size: 18px; box-shadow: var(--shadow); opacity: 0; transition: opacity 0.25s, transform 0.25s; pointer-events: none; z-index: 6; white-space: normal; max-width: calc(100% - 32px); text-align: center; line-height: 1.3; }
+      #toast.show { opacity: 1; transform: translate(-50%, 0); }
+      #joy { position: fixed; width: 110px; height: 110px; margin: -55px 0 0 -55px; border-radius: 50%; background: rgba(255,255,255,0.28); border: 3px solid rgba(255,255,255,0.7); display: none; pointer-events: none; z-index: 4; }
+      #joy i { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; background: rgba(255,255,255,0.92); box-shadow: var(--shadow); }
+      #intro { position: fixed; inset: 0; display: grid; place-items: center; overflow-y: auto; background: rgba(246, 215, 167, 0.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); z-index: 10; padding: 20px; }
+      .card { background: var(--cream); border-radius: 28px; padding: 28px 28px 24px; max-width: 420px; width: 100%; text-align: center; box-shadow: 0 18px 50px rgba(80,45,10,0.25); }
+      .card h1 { margin: 6px 0 4px; font-size: 30px; font-weight: 900; }
+      .card p { margin: 8px 0; font-weight: 700; line-height: 1.45; opacity: 0.85; }
+      .card .big { font-size: 54px; line-height: 1; }
+      .card ul { text-align: left; margin: 12px 0 18px; padding-left: 20px; font-weight: 700; line-height: 1.6; }
+      #start { font: 900 18px/1 "Nunito", sans-serif; color: #fff; background: var(--blue); border: 0; border-radius: 999px; padding: 15px 36px; cursor: pointer; box-shadow: 0 6px 14px rgba(90,169,230,0.45); }
+      #start:disabled { background: #b8c6d2; box-shadow: none; cursor: wait; }
+      #start:not(:disabled):hover { filter: brightness(1.05); }
+      .hint { font-size: 13px; opacity: 0.6; margin-top: 12px !important; }
+      .coin { display: inline-block; width: 0.95em; height: 0.95em; border-radius: 50%; vertical-align: -0.12em; background: radial-gradient(circle at 35% 35%, #fff3a6 0%, #f5c542 55%, #c98a0c 100%); box-shadow: inset 0 0 0 0.09em #b07208, inset 0 0 0 0.2em rgba(255, 240, 180, 0.55); }
+      .gate-btn, .gate-ok { position: fixed; z-index: 6; width: 66px; height: 66px; margin: -33px 0 0 -33px; border-radius: 50%; border: 0; cursor: pointer; font: 800 32px/66px "Nunito", sans-serif; padding: 0; }
+      .gate-btn { background: #fff8e6; box-shadow: 0 0 0 4px #ffd36b, 0 6px 16px rgba(0,0,0,.25); animation: gateBlink 0.8s ease-in-out infinite; }
+      .gate-btn.locked { animation: none; opacity: .7; box-shadow: 0 0 0 4px #c9d2da; }
+      .gate-ok { background: #3fb35e; color: #fff; font-size: 38px; box-shadow: 0 0 0 4px #ffffff, 0 6px 16px rgba(0,0,0,.25); animation: gatePulse 1s ease-in-out infinite; }
+      @keyframes gateBlink { 0%,100% { transform: scale(1); filter: brightness(1); } 50% { transform: scale(1.14); filter: brightness(1.25); box-shadow: 0 0 0 7px #ffd36b, 0 0 26px #ffd36b; } }
+      @keyframes gatePulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+      .money-pop { position: fixed; z-index: 7; pointer-events: none; font: 800 18px/1 "Nunito", sans-serif; color: #2f7a43; background: rgba(255,255,255,.92); padding: 5px 9px; border-radius: 12px; box-shadow: 0 3px 10px rgba(0,0,0,.15); animation: moneyPop 1.3s ease-out forwards; }
+      @keyframes moneyPop { 0% { opacity: 0; transform: translateY(6px); } 15% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-26px); } }
+      body.village .coin:not(.silver) { border-radius: 0.14em; width: 1.4em; height: 0.82em; vertical-align: -0.1em; background: radial-gradient(ellipse 22% 36% at 50% 50%, #c9f2c4 0 95%, transparent 100%), linear-gradient(135deg, #4fb36a, #2f8a4a); box-shadow: inset 0 0 0 0.07em #1f6b3a, inset 0 0 0 0.16em rgba(201,242,196,.55); }
+      .coin.silver { background: radial-gradient(circle at 35% 35%, #ffffff 0%, #c9d0d8 55%, #8e98a3 100%); box-shadow: inset 0 0 0 0.09em #7d8792, inset 0 0 0 0.2em rgba(255, 255, 255, 0.6); }
+      .hud { flex-wrap: wrap; }
+      #hurt { position: fixed; inset: 0; pointer-events: none; box-shadow: inset 0 0 120px 40px rgba(220, 30, 30, 0.55); opacity: 0; transition: opacity 0.15s; z-index: 3; }
+      #hurt.show { opacity: 1; }
+      #chapter { position: fixed; inset: 0; display: none; place-items: center; background: rgba(40, 28, 10, 0.45); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); z-index: 25; padding: 20px; }
+      #chapter.show, #chapter3.show { display: grid; }
+      #chapter3 { position: fixed; inset: 0; display: none; place-items: center; background: rgba(40, 28, 10, 0.45); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); z-index: 25; padding: 20px; }
+      .gold-card { background: linear-gradient(160deg, #fff8e1, #ffe7a3); box-shadow: 0 18px 60px rgba(245, 180, 40, 0.55), inset 0 0 0 3px #f5c542; }
+      #report { position: fixed; top: 120px; right: 14px; width: 270px; background: var(--cream); border-radius: 18px; padding: 14px 16px; box-shadow: var(--shadow); font-weight: 800; font-size: 14px; display: grid; gap: 6px; opacity: 0; transform: translateX(20px); transition: opacity 0.3s, transform 0.3s; pointer-events: none; z-index: 6; }
+      #report.show { opacity: 1; transform: none; }
+      #report strong { font-size: 16px; font-weight: 900; }
+      #report div { display: flex; justify-content: space-between; gap: 10px; }
+      #quest { position: fixed; left: 14px; bottom: 18px; width: min(340px, calc(100% - 28px)); background: var(--cream); border-radius: 18px; box-shadow: var(--shadow); z-index: 5; overflow: hidden; border: 3px solid #e53935; }
+      #questToggle { all: unset; box-sizing: border-box; display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 9px 14px; background: #e53935; color: #fff; font-weight: 900; font-size: 15px; cursor: pointer; }
+      #quest.collapsed #questBody { display: none; }
+      #quest.collapsed #questToggle span { transform: rotate(-90deg); }
+      #questToggle span { transition: transform 0.2s; }
+      #questBody { padding: 10px 14px 12px; }
+      #questTask { font-weight: 900; font-size: 16px; line-height: 1.3; }
+      .qsub { margin-top: 10px; font-size: 12px; font-weight: 800; opacity: 0.55; text-transform: uppercase; letter-spacing: 0.04em; }
+      #questList { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 3px; font-size: 14px; font-weight: 800; }
+      #questList li.locked { opacity: 0.5; }
+      #edgeArrow { position: fixed; left: 0; top: 0; width: 44px; height: 44px; display: none; pointer-events: none; z-index: 4; }
+      #edgeArrow::before { content: ""; position: absolute; inset: 6px 0 6px 8px; background: #e53935; clip-path: polygon(0 0, 100% 50%, 0 100%, 22% 50%); filter: drop-shadow(0 2px 3px rgba(0,0,0,0.35)); animation: edgePulse 0.9s ease-in-out infinite; }
+      @keyframes edgePulse { 50% { transform: translateX(5px); } }
+      #vanBtn { position: fixed; right: 16px; bottom: 22px; z-index: 6; font: 900 18px/1 "Nunito", sans-serif; color: #fff; background: #2a9d8f; border: 0; border-radius: 999px; padding: 16px 22px; box-shadow: 0 6px 14px rgba(0,0,0,0.25); cursor: pointer; }
+      #vanBtn:disabled { background: #9fb4b1; box-shadow: none; }
+      #menuBtn { pointer-events: auto; border: 0; cursor: pointer; font: inherit; font-weight: 900; color: var(--ink); }
+      #menuBtn:hover { background: #fff; }
+      #menu { position: fixed; inset: 0; display: none; place-items: center; background: rgba(58, 42, 28, 0.32); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); z-index: 20; padding: 20px; overflow-y: auto; }
+      #menu.show { display: grid; }
+      .menu-card { max-width: 400px; }
+      .menu-card h2 { font-size: 16px; font-weight: 900; margin: 18px 0 8px; text-align: left; }
+      .stack { display: grid; gap: 10px; margin: 16px 0 6px; }
+      .mbtn { font: 800 17px/1 "Nunito", sans-serif; color: #2f4a63; background: #e6eef5; border: 0; border-radius: 16px; padding: 15px 18px; cursor: pointer; width: 100%; transition: background 0.15s, transform 0.1s; }
+      .mbtn:hover { background: #d8e6f2; }
+      .mbtn:active { transform: scale(0.98); }
+      .mbtn.primary { color: #fff; background: var(--blue); box-shadow: 0 6px 14px rgba(90,169,230,0.4); }
+      .mbtn.primary:hover { background: #4b9bd8; }
+      #menuSettings .mbtn { margin-top: 16px; }
+      .vol { display: grid; grid-template-columns: 110px 1fr 34px; align-items: center; gap: 10px; background: #f3f0ea; border-radius: 16px; padding: 10px 16px; margin: 8px 0; font-weight: 800; }
+      .vol input { width: 100%; accent-color: #e07b39; margin: 0; }
+      .vol output { text-align: right; font-variant-numeric: tabular-nums; font-size: 14px; }
+      .vol > span { text-align: left; font-size: 13px; }
+      .toggle { display: flex; align-items: center; justify-content: space-between; background: #f3f0ea; border-radius: 16px; padding: 12px 16px; margin: 8px 0; font-weight: 800; cursor: pointer; position: relative; }
+      .toggle input { position: absolute; opacity: 0; pointer-events: none; }
+      .toggle i { width: 50px; height: 30px; border-radius: 999px; background: #c9d2da; position: relative; transition: background 0.2s; flex: none; }
+      .toggle i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.2); transition: transform 0.2s; }
+      .toggle input:checked + i { background: var(--blue); }
+      .toggle input:checked + i::after { transform: translateX(20px); }
+      .gfx { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #f3f0ea; border-radius: 16px; padding: 10px 12px 10px 16px; margin: 8px 0; font-weight: 800; }
+      .gfxBtns { display: flex; gap: 6px; }
+      .gfxBtns button { font: 800 15px/1 "Nunito", sans-serif; color: #2f4a63; background: #e6eef5; border: 0; border-radius: 12px; padding: 10px 12px; cursor: pointer; }
+      .gfxBtns button.on { background: var(--blue); color: #fff; }
+      .toggle input:focus-visible + i { outline: 3px solid #9cc9ef; outline-offset: 2px; }
+      .cheats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .cheats .mbtn, #menuSettings .mbtn.small { margin-top: 0; padding: 12px 10px; font-size: 15px; }
+      #menuSettings .mbtn.small { margin-top: 8px; }
+      .row { display: flex; align-items: center; justify-content: space-between; background: #f3f0ea; border-radius: 16px; padding: 10px 16px; margin: 8px 0; font-weight: 800; }
+      .row select { font: 800 15px "Nunito", sans-serif; color: #2f4a63; background: #e6eef5; border: 0; border-radius: 10px; padding: 6px 10px; }
+      .menu-card { max-height: calc(100vh - 40px); overflow-y: auto; }
+      #slotList { display: grid; gap: 8px; max-height: 38vh; overflow-y: auto; }
+      .slot { display: grid; gap: 3px; text-align: left; font: inherit; color: var(--ink); background: #fff; border: 2px solid #e6eef5; border-radius: 14px; padding: 10px 14px; cursor: pointer; }
+      .slot:hover:not(:disabled) { border-color: var(--blue); }
+      .slot span { font-size: 13px; font-weight: 700; opacity: 0.7; }
+      .slot.active { background: #e6eef5; cursor: default; }
+      @media (max-width: 600px) { #quest { width: calc(100% - 28px); } #questTask { font-size: 14px; } #questList { font-size: 12px; } .pill { font-size: 15px; padding: 6px 11px; } }
+      @media (max-height: 560px) {
+        .card { padding: 16px 20px; }
+        .card .big { font-size: 32px; }
+        .card h1 { font-size: 22px; }
+        .card ul, .card .hint { display: none; }
+        #quest .qsub, #questList { display: none; }
+        .card p { margin: 4px 0 10px; }
+        .pill { font-size: 15px; padding: 6px 11px; }
+      }
+    </style>
+  <link rel="stylesheet" href="./visual-refresh.css" />
+  <link rel="stylesheet" href="./world-menu.css" />
+  </head>
+  <body>
+    <canvas id="game" tabindex="0"></canvas>
+    <div class="hud">
+      <div class="pill" id="money"><i class="coin"></i> <span>0</span></div>
+      <div class="pill" id="silver"><i class="coin silver"></i> <span>0</span></div>
+      <div class="pill" id="wood" style="display:none">🪵 <span>0</span></div>
+      <div class="pill" id="level">⭐ <small>Lv</small> <span>1</span></div>
+      <div class="pill" id="carry">🎃 <span id="cpk">0</span><small id="capk">/6</small> 🥧 <span id="cpie">0</span><small id="capie">/6</small></div>
+      <div class="pill" id="coffee" style="display:none">🫘 <span id="cbean">0</span><small id="capb">/6</small> ☕ <span id="cground">0</span><small id="capg">/6</small></div>
+      <div class="spacer"></div>
+      <div class="pill" id="hearts" style="display:none">❤️❤️❤️❤️❤️</div>
+      <div class="pill" id="phase">☀️</div>
+      <div class="pill" id="sold"><small>Verkauft</small> 🥧 <span>0</span></div>
+      <button class="pill" id="menuBtn" type="button" aria-label="Menü">⏸</button>
+    </div>
+    <div id="goal">Lade die Farm …</div>
+    <div id="quest">
+      <button id="questToggle" type="button" aria-label="Aufgaben ein-/ausklappen">📋 Aufgabe <span>▾</span></button>
+      <div id="questBody">
+        <div id="questTask">Lade die Farm …</div>
+        <div class="qsub">Als Nächstes</div>
+        <ul id="questList"></ul>
+      </div>
+    </div>
+    <div id="edgeArrow"></div>
+    <button id="gateBtn" class="gate-btn" type="button" hidden>🥐</button>
+    <button id="gateOk" class="gate-ok" type="button" hidden>✓</button>
+    <button id="vanBtn" type="button" style="display:none">🚐 Einsteigen</button>
+    <div id="toast"></div>
+    <div id="chapter">
+      <div class="card gold-card">
+        <div class="big">🏆</div>
+        <h1>Kapitel 1 geschafft!</h1>
+        <p>Level 10 erreicht – deine Farm läuft fast von allein. Kapitel 2 ist freigeschaltet und wird als Nächstes ausgebaut.</p>
+        <div class="stack"><button class="mbtn primary" type="button" onclick="document.getElementById('chapter').classList.remove('show')">Weiter</button></div>
+      </div>
+    </div>
+    <div id="chapter3">
+      <div class="card gold-card">
+        <div class="big">🏦✨</div>
+        <h1>Kapitel 2 geschafft!</h1>
+        <p>Die Bank steht, dein Tresor fasst jetzt 50.000 Gold. Kapitel 3 – „Neue Zeit“: Dein Kaffeehaus zieht ins Dorf. Fahr selbst mit dem Lieferwagen zum Großhandel und versorge deine Gäste mit Croissants. Im Dorf geht es bis Level 40: neue Waren (Brezeln, Torten, Eis), Dorfplatz, Pension, Eisdiele, Rathaus, ein Lieferservice – und vier Dorf-Quests bis zum großen Dorffest.</p>
+        <div class="stack"><button class="mbtn primary" type="button" id="chapter3Go">🏘️ Ins Dorf reisen</button></div>
+      </div>
+    </div>
+    <div id="report"></div>
+    <div id="hurt"></div>
+    <div id="joy"><i></i></div>
+    <div id="menu" role="dialog" aria-modal="true">
+      <div class="card menu-card">
+        <div id="menuMain">
+          <div class="big">⏸</div>
+          <h1>Pause</h1>
+          <p id="slotName">Spielstand 1</p>
+          <div class="stack">
+            <button class="mbtn primary" id="btnResume" type="button">▶ Fortfahren</button>
+            <button class="mbtn" id="btnSettings" type="button">⚙️ Einstellungen</button>
+            <button class="mbtn" id="btnHome" type="button">🌿 Hauptmenü & Charakter</button>
+            <button class="mbtn" id="btnRestart" type="button">🔄 Neustart</button>
+          </div>
+          <p class="hint">Esc oder P pausiert jederzeit</p>
+        </div>
+        <div id="menuSettings" hidden>
+          <h1>Einstellungen</h1>
+          <label class="toggle"><span>🔊 Soundeffekte</span><input type="checkbox" id="optSfx" /><i></i></label>
+          <label class="toggle"><span>🎵 Musik</span><input type="checkbox" id="optMusic" /><i></i></label>
+          <div class="vols"><label class="vol"><span>🔊 Sounds</span><input type="range" min="0" max="100" data-k="volSfx" /><output></output></label><label class="vol"><span>🎵 Musik</span><input type="range" min="0" max="100" data-k="volMusic" /><output></output></label><label class="vol"><span>💥 Schüsse</span><input type="range" min="0" max="100" data-k="volShots" /><output></output></label></div>
+          <div class="gfx"><span>🖥️ Grafik</span>
+            <div class="gfxBtns"><button type="button" data-q="low">Low</button><button type="button" data-q="medium">Medium</button><button type="button" data-q="ultra">Ultra</button></div>
+          </div>
+          <p class="hint" id="gfxHint"></p>
+          <div id="ultraOptions" class="ultra-options" hidden>
+            <label class="fx-check"><input type="checkbox" id="optLighting" /><span>Lichteffekte · <b id="optLightingState">Ja</b><small>Laternen, Waffenblitze und warme Nachtbeleuchtung</small></span></label>
+            <label class="fx-check"><input type="checkbox" id="optEffects" /><span>Effekte · <b id="optEffectsState">Ja</b><small>Trefferfunken, Punch-Effekt und leuchtende Schlagspuren</small></span></label>
+          </div>
+          <h2>Spielstand laden</h2>
+          <div id="slotList"></div>
+          <details class="cheat-panel"><summary>Erweitert · Cheats & Tests</summary>
+          <div class="cheats">
+            <button class="mbtn" id="chMinus" type="button">− 10.000 <i class="coin"></i></button>
+            <button class="mbtn" id="chPlus" type="button">+ 10.000 <i class="coin"></i></button>
+            <button class="mbtn" id="chNight" type="button">🌙 Nacht jetzt</button>
+            <button class="mbtn" id="chDay" type="button">☀️ Tag jetzt</button>
+            <button class="mbtn" id="chSilver" type="button">+ 100 <i class="coin silver"></i></button>
+            <button class="mbtn" id="chWood" type="button">+ 50 🪵</button>
+            <button class="mbtn" id="chLevel" type="button">⭐ + 1 Level</button>
+            <button class="mbtn" id="chTruck" type="button">🚚 Bonus-Truck</button>
+            <button class="mbtn" id="chVillage" type="button">🏘️ Ins Dorf (Kap. 3)</button>
+          </div>
+          <label class="row"><span>⏱ Tageslänge</span>
+            <select id="chDayLen">
+              <option value="1">1 Min</option><option value="2">2 Min</option><option value="3">3 Min</option>
+              <option value="5">5 Min</option><option value="10">10 Min</option><option value="15">15 Min</option>
+            </select>
+          </label>
+          <label class="toggle"><span>🌗 Tag/Nacht schon vor Lv 4</span><input type="checkbox" id="chForce" /><i></i></label>
+          <button class="mbtn small" id="chSick" type="button">🤒 Arbeiter krank machen (Test)</button>
+          </details>
+          <button class="mbtn" id="btnBack" type="button">← Zurück</button>
+        </div>
+        <div id="menuConfirm" hidden>
+          <div class="big">🌱</div>
+          <h1>Neues Spiel?</h1>
+          <p>Es startet ein neuer, leerer Spielstand. Dein aktueller Spielstand bleibt gespeichert und lässt sich unter Einstellungen → Spielstand laden wieder öffnen.</p>
+          <div class="stack">
+            <button class="mbtn primary" id="btnConfirm" type="button">Neues Spiel starten</button>
+            <button class="mbtn" id="btnCancel" type="button">Abbrechen</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="intro" aria-label="Spielwelten">
+      <header class="world-header"><a href="../#games" id="backToHub" style="border-bottom:1px solid #ffffff55;padding:6px 0;color:#fff;font-size:11px;text-transform:uppercase;letter-spacing:.07em;text-decoration:none;text-shadow:0 1px 4px #0006">‹ Stoehr Play</a><button id="homeNew" type="button">Neues Spiel</button><button id="worldFullscreen" type="button" aria-label="Vollbild">Vollbild</button><button id="homeSettings" type="button" aria-label="Einstellungen und Spielstände">Einstellungen</button></header>
+      <main class="world-stage" aria-label="Spielmodus auswählen" aria-roledescription="Karussell"><div id="worldTrack" class="world-track"></div><div class="world-launch"><button id="launchMode" type="button">Starten</button></div></main>
+      <footer class="world-footer"><nav id="worldTabs" class="world-tabs" role="tablist" aria-label="Spielwelten"></nav><span id="worldCounter"></span></footer>
+      <span id="worldStatus" class="sr-only" aria-live="polite"></span><span id="homeProgress" class="sr-only"></span>
+      <section id="worldCharacters" hidden role="dialog" aria-modal="true" aria-labelledby="characterHeading"><button id="charactersBack" type="button">Zurück</button><div class="character-top"><span id="characterWorld"></span><h2 id="characterHeading">Charakter wählen</h2></div><div id="heroGrid" role="group" aria-label="Charakter wählen"></div><div id="heroDescription"></div><button id="start" type="button" disabled>Laden …</button></section>
+    </div>
+    <script type="module" src="./client.js"></script>
+  </body>
+</html>

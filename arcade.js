@@ -91,7 +91,7 @@
     if(!audio)return;
     window.gameMusic?.volume(opts().vol??.32);
     window.gameMusic?.enable(sound&&opts().music!==false,audio);
-    if(sound&&opts().music!==false)window.gameMusic?.play(theme());
+    if(sound&&opts().music!==false)window.gameMusic?.play(currentSong());
   }
   function ensureAudio(){
     const Audio=window.AudioContext||window.webkitAudioContext;
@@ -117,10 +117,63 @@
     renderBoost();
   }
   const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
+  const ICON={
+    play:'<path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/>',
+    map:'<path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20"/>',
+    gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+    trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
+    exit:'<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l-5-5 5-5M5 12h12"/>',
+    close:'<path d="M18 6 6 18M6 6l12 12"/>',
+    lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    star:'<path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z" fill="currentColor" stroke="none"/>',
+    bolt:'<path d="M13 2 4 14h8l-1 8 9-12h-8z" fill="currentColor" stroke="none"/>',
+    sound:'<path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+    mute:'<path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor"/><path d="m22 9-6 6M16 9l6 6"/>',
+    check:'<path d="M20 6 9 17l-5-5"/>',
+    grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'
+  };
+  const icon=(name,cls='gm-ico')=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class',cls);s.setAttribute('aria-hidden','true');s.innerHTML=ICON[name];return s};
+  const coin=()=>make('i','coin');
+  const TAGLINE={mahjong:'Jade-Solitaire in fünf Welten',memory:'Bilderpaare aus fünf Welten',golf:'Minigolf-Abenteuer in fünf Kapiteln'};
+  const TITLE={mahjong:'Mahjong',memory:'Memory',golf:'Lagoon Golf'};
+  let menuSong=null,artUrl='';
+  function songName(name){
+    const k=name&&name.split('-')[1],i=THEMES[kind]?.indexOf(k);
+    return i>=0&&game.chapters[i]?game.chapters[i].name+'-Thema':'Menümusik';
+  }
+  function currentSong(){return mode==='menu'?menuSong:theme()}
+  function setArt(world){
+    const url='art/'+(world.art||world.name.toLowerCase())+'.jpg';
+    if(url===artUrl)return;
+    artUrl=url;
+    const [a,b]=document.querySelectorAll('#game-menu .gm-art');
+    b.style.backgroundImage='url("'+url+'")';
+    b.classList.add('show');
+    setTimeout(()=>{if(artUrl!==url)return;a.style.backgroundImage=b.style.backgroundImage;b.classList.remove('show')},700);
+  }
+  function renderNow(){
+    const b=el('gm-now'),on=sound&&opts().music!==false;
+    b.replaceChildren(make('span','eq'+(on?' on':'')),make('span','gm-now-text'));
+    b.firstChild.append(make('i'),make('i'),make('i'),make('i'));
+    const t=b.lastChild;
+    t.append(make('small',null,on?'Jetzt läuft':'Musik aus'),make('b',null,on?songName(menuSong):'Zum Einschalten tippen'));
+    b.append(icon(on?'sound':'mute'));
+    b.onclick=()=>{
+      if(on){sound=false;el('sound-game').textContent='Ton aus';try{localStorage.setItem('sp-game-sound','0')}catch{};window.gameMusic?.enable(false,audio)}
+      else{opts().music=true;persist();ensureAudio();try{localStorage.setItem('sp-game-sound','1')}catch{}}
+      applyAudio();renderNow();
+    };
+  }
+  function medal(id,small){const m=make('span','medal '+id+(small?' sm':''));return m}
+  function progressInfo(){
+    const n=game.levels.length,cleared=game.levels.filter((_,i)=>done(i)).length;
+    const st=game.levels.reduce((s,_,i)=>s+(record(i)?.stars||0),0);
+    return {n,cleared,st};
+  }
   function chapterRows(){
-    const box=make('div','menu-chapters');
-    for(const world of game.chapters){
-      const b=make('button','chapter-row');
+    const box=make('div','gm-chapters');
+    game.chapters.forEach((world,wi)=>{
+      const b=make('button','gm-chapter');
       let completed=0,st=0;
       for(let j=world.start;j<world.start+world.count;j++)if(record(j)){completed++;st+=record(j).stars}
       const locked=world.start>0&&!record(world.start-1);
@@ -128,154 +181,185 @@
       b.setAttribute('aria-current',run.chapter===world);
       b.style.setProperty('--image','url("art/'+(world.art||world.name.toLowerCase())+'.jpg")');
       b.style.setProperty('--color',world.accent);
-      b.append(make('b',null,world.name),make('span',null,level(world)+' · '+completed+' / '+world.count+' Level'),
-        make('strong',null,locked?'🔒 Ansehen':'★ '+st+' / '+world.count*3));
+      const head=make('div','gm-chapter-copy');
+      head.append(make('small',null,'Kapitel '+(wi+1)+' · '+level(world)),make('b',null,world.name));
+      const bar=make('div','gm-bar');const fill=make('i');fill.style.width=(completed/world.count*100)+'%';bar.append(fill);
+      const meta=make('div','gm-chapter-meta');
+      if(locked){meta.append(icon('lock'),make('span',null,'Gesperrt · ansehen & Musik hören'))}
+      else{meta.append(icon('star'),make('span',null,st+' / '+world.count*3),make('span',null,completed+' / '+world.count+' Level'))}
+      head.append(bar,meta);
+      b.append(head);
+      b.onpointerenter=b.onfocus=()=>setArt(world);
       b.onclick=()=>choose(locked?world.start:world.start+Math.min(completed,world.count-1));
       box.append(b);
-    }
+    });
     return box;
   }
-  function shopTile(icon,name,sub,state,onBuy){
-    const b=make('button','shop-tile');
-    b.append(make('i',null,icon),make('b',null,name),make('span',null,sub));
-    const tag=make('em',null,state);b.append(tag);
+  function shopTile(visual,name,sub,price,owned,onBuy){
+    const b=make('button','gm-tile'+(owned?' owned':''));
+    const v=make('div','gm-tile-visual');v.append(visual);
+    const tag=make('em');
+    if(owned){tag.append(icon('check'),make('span',null,'Gekauft'))}
+    else if(price!=null){tag.append(coin(),make('span',null,price));if(coins()<price)b.classList.add('pricey')}
+    b.append(v,make('b',null,name),make('span',null,sub));
+    if(price!=null||owned)b.append(tag);
     b.onclick=onBuy;
     return b;
   }
   let shopTab='erfolge',resetArmed=false;
+  function tabs(page){
+    const nav=el('gm-tabs');nav.replaceChildren();
+    for(const [p,ic,label] of [['chapters','map','Kapitel'],['settings','gear','Einstellungen'],['shop','trophy','Erfolge & Shop']]){
+      const b=make('button','gm-tab');b.append(icon(ic),make('span',null,label));
+      b.setAttribute('aria-current',page===p);
+      b.onclick=()=>showMenu(page===p?'home':p);
+      nav.append(b);
+    }
+  }
   function showMenu(page='home'){
     if(mode==='closed')return;
     cancelAnimationFrame(frame);cancelInput();
     mode='menu';
     sheet.hidden=true;
     el('game-stats').hidden=true;el('pause-game').hidden=true;el('mahjong-tools').hidden=true;el('memory-field').hidden=true;
-    el('leave-game').hidden=true;
+    document.querySelector('#arena .game-bar').hidden=true;
     applyDesign();
-    const menu=el('game-menu'),body=el('menu-body');
-    menu.hidden=false;menu.dataset.page=page;
+    const menu=el('game-menu'),body=el('menu-body'),hero=el('gm-hero'),panel=el('gm-panel');
+    const firstOpen=menu.hidden;
+    menu.hidden=false;menu.dataset.page=page;menu.dataset.game=kind;
+    if(firstOpen){menu.classList.remove('intro');void menu.offsetWidth;menu.classList.add('intro')}
+    if(run.chapter)setArt(run.chapter);
+    if(sound&&opts().music!==false&&menuSong)window.gameMusic?.play(menuSong);
     const wallet=coins();
-    el('menu-coins').textContent='🪙 '+wallet;
-    const medals=MEDALS.filter(m=>shop().own.includes(m.id)).map(m=>m.icon).join(' ');
-    el('menu-kicker').textContent=page==='home'?(medals||'Hauptmenü'):game.name;
-    el('menu-title').textContent={home:game.name,chapters:'Kapitel',settings:'Einstellungen',shop:'Erfolge & Shop'}[page];
-    el('menu-back').hidden=page==='home';
+    const cc=el('menu-coins');cc.replaceChildren(coin(),make('b',null,wallet));
+    tabs(page);
+    renderNow();
+    const leave=el('menu-leave');leave.replaceChildren(icon('exit'),make('span',null,'Spiel verlassen'));leave.onclick=close;
+    const dots=el('gm-dots');dots.replaceChildren();
+    game.chapters.forEach(w=>{const d=make('i');if(w===run.chapter)d.className='on';else if(w.start===0||record(w.start-1))d.className='open';dots.append(d)});
+    // Hero
+    const {n,cleared,st}=progressInfo(),w=run.chapter;
+    hero.replaceChildren();
+    const kick=make('div','gm-kicker');
+    const medals=MEDALS.filter(m=>shop().own.includes(m.id));
+    if(medals.length){const row=make('span','gm-medals');medals.forEach(m=>row.append(medal(m.id,true)));kick.append(row)}
+    kick.append(make('span',null,w?'Kapitel '+(game.chapters.indexOf(w)+1)+' · '+w.name:'Bereit'));
+    const title=make('h1','gm-title',TITLE[kind]||game.name);
+    const tag=make('p','gm-tagline',TAGLINE[kind]||'');
+    const cta=make('div','gm-cta');
+    const play=make('button','gm-primary');
+    play.append(icon('play'),make('span',null,'Weiterspielen'));
+    play.onclick=()=>choose(index);
+    const pick=make('button','gm-secondary');
+    pick.append(icon('grid'),make('span',null,'Level '+(run.number||index+1)+' · '+game.levels[index]));
+    pick.onclick=()=>choose(index);
+    cta.append(play,pick);
+    const prog=make('div','gm-progress');
+    const bar=make('div','gm-bar');const fill=make('i');fill.style.width=(cleared/n*100)+'%';bar.append(fill);
+    const stats=make('div','gm-stats');
+    stats.append(make('span',null,cleared+' / '+n+' Level'),make('span','gm-dot'));
+    const sp=make('span');sp.append(icon('star'),document.createTextNode(' '+st+' / '+n*3));stats.append(sp);
+    prog.append(bar,stats);
+    hero.append(kick,title,tag,cta,prog);
+    // Panel
+    panel.hidden=page==='home';
+    menu.classList.toggle('gm-dim',page!=='home');
+    el('menu-kicker').textContent=TITLE[kind]||game.name;
+    el('menu-title').textContent={home:'',chapters:'Kapitel',settings:'Einstellungen',shop:'Erfolge & Shop'}[page];
+    el('menu-back').replaceChildren(icon('close'));
     el('menu-back').onclick=()=>showMenu('home');
-    el('menu-leave').hidden=page!=='home';
     body.replaceChildren();
-    if(page==='home'){
-      const w=run.chapter;
-      const play=make('button','menu-play');
-      play.append(make('b',null,'▶ Weiterspielen'),make('span',null,(w?w.name+' · Level '+run.number:'Level '+(index+1))+' · '+game.levels[index]));
-      play.onclick=()=>choose(index);
-      const list=make('div','menu-list');
-      for(const [p,icon,label,sub] of [['chapters','🗺️','Kapitel',game.chapters.length+' Welten · '+game.levels.length+' Level'],
-        ['settings','⚙️','Einstellungen','Musik, Ton, Design'],
-        ['shop','🏅','Erfolge & Shop',achievements().filter(a=>a.ok).length+' Erfolge · 🪙 '+wallet]]){
-        const b=make('button','menu-item');
-        b.append(make('i',null,icon),make('b',null,label),make('span',null,sub));
-        b.onclick=()=>showMenu(p);
-        list.append(b);
-      }
-      body.append(play,list);
-    }
     if(page==='chapters')body.append(chapterRows());
     if(page==='settings'){
-      const o=opts(),list=make('div','menu-list');
-      const toggle=(label,key)=>{
-        const b=make('button','menu-item toggle');
-        b.append(make('b',null,label),make('em',null,o[key]!==false?'An':'Aus'));
-        b.setAttribute('aria-pressed',o[key]!==false);
-        b.onclick=()=>{o[key]=o[key]===false;persist();if(o[key])ensureAudio();applyAudio();showMenu('settings')};
-        return b;
+      const o=opts(),list=make('div','gm-list');
+      const row=(label,sub)=>{const r=make('div','gm-row');const t=make('div','gm-row-text');t.append(make('b',null,label));if(sub)t.append(make('span',null,sub));r.append(t);return r};
+      const toggle=(label,sub,key)=>{
+        const r=row(label,sub),sw=make('button','gm-switch');
+        sw.setAttribute('role','switch');sw.setAttribute('aria-checked',o[key]!==false);sw.setAttribute('aria-label',label);
+        sw.append(make('i'));
+        sw.onclick=()=>{o[key]=o[key]===false;persist();if(o[key]){ensureAudio();try{localStorage.setItem('sp-game-sound','1')}catch{}}applyAudio();showMenu('settings')};
+        r.append(sw);return r;
       };
-      list.append(toggle('Musik','music'),toggle('Soundeffekte','sfx'));
-      const vol=make('div','menu-item');
-      vol.append(make('b',null,'Musik-Lautstärke'));
-      const seg=make('div','seg');
+      list.append(toggle('Musik','Hintergrundmusik im Menü und in jeder Welt','music'),toggle('Soundeffekte','Klicks, Treffer und Jubel','sfx'));
+      const vol=row('Musik-Lautstärke');const seg=make('div','gm-seg');
       for(const [v,l] of [[.16,'Leise'],[.32,'Mittel'],[.55,'Laut']]){
         const b=make('button',null,l);b.setAttribute('aria-pressed',Math.abs((o.vol??.32)-v)<.01);
-        b.onclick=()=>{o.vol=v;persist();ensureAudio();applyAudio();showMenu('settings')};
-        seg.append(b);
+        b.onclick=()=>{o.vol=v;persist();ensureAudio();applyAudio();showMenu('settings')};seg.append(b);
       }
-      vol.append(seg);list.append(vol);
-      const des=make('div','menu-item');
-      des.append(make('b',null,'Design'));
-      const dseg=make('div','seg wrap');
+      vol.append(seg);vol.classList.add('stack');list.append(vol);
+      const des=row('Design','Akzentfarbe für dieses Spiel');des.classList.add('stack');
+      const sw=make('div','gm-swatches');
       for(const d of DESIGNS.filter(d=>!d.price||shop().own.includes(d.id))){
-        const b=make('button',null,d.name);b.setAttribute('aria-pressed',shop().design===d.id);
-        if(d.color)b.style.setProperty('--dot',d.color);
+        const b=make('button','gm-swatch');b.setAttribute('aria-pressed',shop().design===d.id);
+        const dot=make('i');dot.style.background=d.color||'conic-gradient(#94ffd5,#ffda86,#9eeaff,#c2f68b,#dbb5ff,#94ffd5)';
+        b.append(dot,make('span',null,d.name));
         b.onclick=()=>{shop().design=d.id;persist();if(d.id==='welt'&&run.chapter)arena.style.setProperty('--accent',run.chapter.accent);showMenu('settings')};
-        dseg.append(b);
+        sw.append(b);
       }
-      des.append(dseg);
-      if(DESIGNS.some(d=>d.price&&!shop().own.includes(d.id)))des.append(make('span',null,'Weitere Designs gibt es im Shop.'));
-      list.append(des);
-      const reset=make('button','menu-item danger');
-      reset.append(make('b',null,resetArmed?'Wirklich alles löschen? Nochmal tippen':'Fortschritt zurücksetzen'),make('span',null,'Level, Sterne, Münzen und Käufe dieses Spiels'));
-      reset.onclick=()=>{
-        if(!resetArmed){resetArmed=true;return showMenu('settings')}
-        resetArmed=false;
+      const more=DESIGNS.filter(d=>d.price&&!shop().own.includes(d.id)).length;
+      if(more){const b=make('button','gm-swatch more');b.append(make('i',null,'+'),make('span',null,more+' im Shop'));b.onclick=()=>{shopTab='shop';showMenu('shop')};sw.append(b)}
+      des.append(sw);list.append(des);
+      const reset=row(resetArmed?'Wirklich alles löschen?':'Fortschritt zurücksetzen','Level, Sterne, Münzen und Käufe dieses Spiels');
+      reset.classList.add('danger');
+      const rb=make('button','gm-danger',resetArmed?'Ja, löschen':'Zurücksetzen');
+      rb.onclick=()=>{
+        if(!resetArmed){resetArmed=true;showMenu('settings');resetArmed=false;return}
         for(const k of Object.keys(saves))if(k.startsWith(kind)&&/\d$/.test(k))delete saves[k];
-        delete saves.shop[kind];persist();
-        if(kind==='mahjong'||kind==='golf'||kind==='memory'){index=0;newRun()}
+        delete saves.shop[kind];persist();index=0;newRun();
         arena.style.setProperty('--accent',game.chapters[0].accent);
         showMenu('home');
       };
-      list.append(reset);
+      reset.append(rb);list.append(reset);
       body.append(list);
-      resetArmed=false;
     }
     if(page==='shop'){
-      const tabs=make('div','seg');
+      const seg=make('div','gm-seg big');
       for(const [t,l] of [['erfolge','Erfolge'],['shop','Shop'],['vitrine','Vitrine']]){
         const b=make('button',null,l);b.setAttribute('aria-pressed',shopTab===t);
-        b.onclick=()=>{shopTab=t;showMenu('shop')};tabs.append(b);
+        b.onclick=()=>{shopTab=t;showMenu('shop')};seg.append(b);
       }
-      body.append(tabs);
+      body.append(seg);
       if(shopTab==='erfolge'){
-        const list=make('div','menu-list achievements');
-        body.append(make('p','menu-note','Pro Stern gibt es 10 Münzen, für jeden Erfolg einen Bonus.'));
-        for(const a of achievements()){
-          const row=make('div','menu-item'+(a.ok?' got':''));
-          row.append(make('i',null,a.ok?'🏅':'🔒'),make('b',null,a.name),make('span',null,a.text),make('em',null,'+'+a.reward+' 🪙'));
-          list.append(row);
+        const list=make('div','gm-list'),ach=achievements(),got=ach.filter(a=>a.ok).length;
+        const sum=make('div','gm-summary');
+        const sb=make('div','gm-bar');const sf=make('i');sf.style.width=(got/ach.length*100)+'%';sb.append(sf);
+        sum.append(make('b',null,got+' von '+ach.length+' Erfolgen'),sb,make('span',null,'Jeder Stern bringt 10 Münzen, jeder Erfolg einen Bonus.'));
+        body.append(sum);
+        for(const a of ach){
+          const r=make('div','gm-row gm-ach'+(a.ok?' got':''));
+          const badge=make('span','gm-badge');badge.append(icon(a.ok?'trophy':'lock'));
+          const t=make('div','gm-row-text');t.append(make('b',null,a.name),make('span',null,a.text));
+          const rew=make('em');rew.append(coin(),make('span',null,'+'+a.reward));
+          r.append(badge,t,rew);list.append(r);
         }
         body.append(list);
       }
       if(shopTab==='shop'){
-        const grid=make('div','shop-grid'),sh=shop();
-        const section=t=>grid.append(make('h3',null,t));
-        const priceTag=(owned,price)=>owned?'Gekauft':'🪙 '+price;
-        const tryBuy=(id,price,owned)=>()=>{if(owned)return;if(!buy(id,price)){tone(140,.2);el('menu-coins').classList.remove('nope');void el('menu-coins').offsetWidth;el('menu-coins').classList.add('nope');return}showMenu('shop')};
-        section('Booster');
+        const sh=shop();
+        const tryBuy=(id,price,owned)=>()=>{
+          if(owned)return;
+          if(!buy(id,price)){tone(140,.2);const c=el('menu-coins');c.classList.remove('nope');void c.offsetWidth;c.classList.add('nope');return}
+          showMenu('shop');
+        };
+        const section=(title,sub)=>{const h=make('div','gm-section');h.append(make('h3',null,title),make('span',null,sub));body.append(h);const g=make('div','gm-grid');body.append(g);return g};
         const bo=BOOSTS[kind];
-        grid.append(shopTile('⚡',bo.name,bo.text+' · Vorrat '+sh.boost,'🪙 '+bo.price,tryBuy('boost',bo.price,false)));
-        section('Designs');
-        for(const d of DESIGNS.filter(d=>d.price)){
-          const owned=sh.own.includes(d.id),t=shopTile('●',d.name,'Akzentfarbe fürs Spiel',priceTag(owned,d.price),tryBuy(d.id,d.price,owned));
-          t.querySelector('i').style.color=d.color;t.classList.toggle('owned',owned);grid.append(t);
-        }
-        section('Medaillen');
-        for(const m of MEDALS){
-          const owned=sh.own.includes(m.id),t=shopTile(m.icon,m.name,'Steht im Hauptmenü',priceTag(owned,m.price),tryBuy(m.id,m.price,owned));
-          t.classList.toggle('owned',owned);grid.append(t);
-        }
-        section('Sammelobjekte');
-        for(const [icon,name,price] of COLLECT[kind]){
-          const id='c-'+name,owned=sh.own.includes(id),t=shopTile(icon,name,'Für deine Vitrine',priceTag(owned,price),tryBuy(id,price,owned));
-          t.classList.toggle('owned',owned);grid.append(t);
-        }
-        body.append(grid);
+        section('Booster','Vor dem Level über ⚡ aktivieren').append(shopTile(icon('bolt','gm-big-ico'),bo.name,bo.text+' · Vorrat '+sh.boost,bo.price,false,tryBuy('boost',bo.price,false)));
+        const dg=section('Designs','Neue Akzentfarbe fürs Spiel');
+        for(const d of DESIGNS.filter(d=>d.price)){const owned=sh.own.includes(d.id),o=make('span','gm-orb');o.style.setProperty('--c',d.color);dg.append(shopTile(o,d.name,'Design',d.price,owned,tryBuy(d.id,d.price,owned)))}
+        const mg=section('Medaillen','Glänzen im Hauptmenü');
+        for(const m of MEDALS){const owned=sh.own.includes(m.id);mg.append(shopTile(medal(m.id),m.name,'Medaille',m.price,owned,tryBuy(m.id,m.price,owned)))}
+        const cg=section('Sammelobjekte','Für deine Vitrine');
+        for(const [ic,name,price] of COLLECT[kind]){const id='c-'+name,owned=sh.own.includes(id);cg.append(shopTile(make('span','gm-emoji',ic),name,'Sammelobjekt',price,owned,tryBuy(id,price,owned)))}
       }
       if(shopTab==='vitrine'){
-        const grid=make('div','shop-grid vitrine'),own=shop().own;
-        for(const m of MEDALS)grid.append(shopTile(own.includes(m.id)?m.icon:'❔',m.name,'Medaille',own.includes(m.id)?'✓':'',()=>{}));
-        for(const [icon,name] of COLLECT[kind])grid.append(shopTile(own.includes('c-'+name)?icon:'❔',name,'Sammelobjekt',own.includes('c-'+name)?'✓':'',()=>{}));
-        body.append(grid);
+        const own=shop().own,g=make('div','gm-grid vitrine');
+        const items=[...MEDALS.map(m=>[medal(m.id),m.name,own.includes(m.id)]),...COLLECT[kind].map(([ic,name])=>[make('span','gm-emoji',ic),name,own.includes('c-'+name)])];
+        body.append(make('p','gm-note',items.filter(x=>x[2]).length+' von '+items.length+' gesammelt'));
+        for(const [v,name,has] of items){const t=shopTile(v,has?name:'???',has?'In deiner Sammlung':'Noch nicht gekauft',null,false,()=>{if(!has){shopTab='shop';showMenu('shop')}});t.classList.toggle('missing',!has);g.append(t)}
+        body.append(g);
       }
     }
-    el('menu-leave').onclick=close;
-    menu.scrollTop=0;
+    panel.scrollTop=0;
   }
 
   function tone(hz, seconds=.12) {
@@ -329,6 +413,7 @@
     mode = state;
     if(motor)motor.gain.gain.setTargetAtTime(0,audio.currentTime,.025);
     el('game-menu').hidden=true;
+    document.querySelector('#arena .game-bar').hidden=false;
     el('leave-game').textContent='☰ Menü';
     el('leave-game').hidden=false;
     el('game-menu-btn').hidden=['pick','map','album'].includes(state);
@@ -613,7 +698,7 @@
     arena.hidden = true;
     renderCovers();
     document.body.classList.remove('playing');
-    for (const node of document.querySelectorAll('header,nav,#v-games>:not(#arena)')) node.inert=false;
+    for (const node of document.querySelectorAll('header,nav,#v-games>:not(#arena)')) if(!arena.contains(node)) node.inert=false;
     opener.focus({preventScroll:true});
   }
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
@@ -675,8 +760,12 @@
       game = games[kind];
       arena.hidden = false;
       document.body.classList.add('playing');
-      for (const node of document.querySelectorAll('header,nav,#v-games>:not(#arena)')) node.inert=true;
+      for (const node of document.querySelectorAll('header,nav,#v-games>:not(#arena)')) if(!arena.contains(node)) node.inert=true;
       const next = game.levels.findIndex((_,i)=>!record(i));
+      let saved=null;try{saved=localStorage.getItem('sp-game-sound')}catch{}
+      if(saved!=='0'&&opts().music!==false)ensureAudio();
+      const pool=THEMES[kind]||[];menuSong=pool.length?kind+'-'+pool[Math.floor(Math.random()*pool.length)]:null;
+      el('game-menu').hidden=true;
       choose(next<0?game.levels.length-1:next);
       showMenu('home');
     };
