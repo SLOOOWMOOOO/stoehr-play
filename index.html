@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="lib/leaflet.css">
 <link rel="stylesheet" href="style.css?v=12">
-<link rel="stylesheet" href="arcade.css?v=6">
+<link rel="stylesheet" href="arcade.css?v=7">
 <link rel="stylesheet" href="memory.css?v=1">
 </head>
 <body>
@@ -161,8 +161,7 @@
             <small id="game-kicker"></small>
             <h2 id="game-title"></h2>
             <div id="versus"><button>Solo</button><button>Duell zu zweit</button></div>
-            <button id="world-map" hidden>Alle Kapitel</button>
-            <button id="open-album" hidden>Album</button>
+            <div class="sheet-links"><button id="world-map" hidden>‹ Kapitel</button><button id="open-album" hidden>Album</button><button id="use-boost" hidden aria-pressed="false"></button></div>
             <div id="memory-album" hidden></div>
             <div id="memory-prize" hidden></div>
             <div id="world-list" hidden></div>
@@ -172,6 +171,18 @@
             <button id="game-go"></button>
             <button id="game-again">Neu starten</button>
             <button id="game-levels">Level wählen</button>
+            <button id="game-menu-btn">Hauptmenü</button>
+          </div>
+        </div>
+        <div id="game-menu" hidden>
+          <div class="menu-card">
+            <header class="menu-head">
+              <button id="menu-back" hidden>‹ Zurück</button>
+              <div><small id="menu-kicker"></small><h2 id="menu-title"></h2></div>
+              <span id="menu-coins" title="Münzen"></span>
+            </header>
+            <div id="menu-body"></div>
+            <button id="menu-leave">Spiel verlassen</button>
           </div>
         </div>
       </div>
@@ -188,8 +199,8 @@
 <script src="mahjong.js?v=1"></script>
 <script src="memory.js?v=1"></script>
 <script src="golf.js?v=3"></script>
-<script src="music.js?v=1"></script>
-<script src="arcade.js?v=7"></script>
+<script src="music.js?v=2"></script>
+<script src="arcade.js?v=8"></script>
 <script src="app.js?v=16"></script>
 </body>
 </html>

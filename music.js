@@ -1,6 +1,6 @@
 /* Hintergrundmusik für die Spiele: ein nahtloser Loop pro Welt, leise unter den Spielgeräuschen. */
 window.gameMusic = (() => {
-  const VOLUME = .32, FADE = .9;
+  let VOLUME = .32; const FADE = .9;
   let ctx = null, on = false, current = null, wanted = null;
   const buffers = {}, loading = {};
 
@@ -50,6 +50,7 @@ window.gameMusic = (() => {
       if (!on) { if (ctx) fadeOut(current); current = null; }
     },
     play,
+    volume(v) { VOLUME = v; if (current && ctx) current.gain.gain.setTargetAtTime(v, ctx.currentTime, .1); },
     stop() { wanted = null; if (ctx) fadeOut(current); current = null; },
   };
 })();
