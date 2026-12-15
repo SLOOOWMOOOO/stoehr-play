@@ -1,9 +1,8 @@
 // Run with node tests/games.cjs. No browser, packages or build step needed.
 const assert=require('node:assert/strict');
 global.window={};
-require('../drive.js');
 require('../golf.js');
-const golf=window.LagoonGolf, drive=window.SunsetSprint;
+const golf=window.LagoonGolf;
 const silent=()=>{};
 const dt=1/120;
 
@@ -68,16 +67,4 @@ for(const [n,path] of paths.entries()){
   assert.equal(s.collected,(1<<s.gems.length)-1);
 }
 
-for(const [i,name] of drive.levels.entries()){
-  const s=drive.create(i,silent);
-  let result;
-  for(let tick=0;!result&&tick<12000;tick++){
-    const close=s.objects.filter(o=>!o.done&&o.type==='car'&&o.d>s.d-4&&o.d<s.d+52);
-    s.target=[0,-.64,.64].find(lane=>!close.some(o=>o.x===lane))??0;
-    result=drive.step(s,dt);
-  }
-  assert.ok(result?.stars>0,name);
-  assert.ok(result.trace.length>=2*Math.floor(s.length/10));
-  assert.ok(result.trace.every(Number.isFinite));
-}
-console.log('Roll distance, sand, 112 golf courses and 6 races passed.');
+console.log('Roll distance, sand, 112 golf courses passed.');

@@ -1,7 +1,7 @@
 (() => {
   const el = id => document.getElementById(id);
   const arena = el('arena'), canvas = el('action'), ctx = canvas.getContext('2d');
-  const games = {mahjong:window.JadeMahjong,memory:window.PicturePairs,drive:window.SunsetSprint,golf:window.LagoonGolf};
+  const games = {mahjong:window.JadeMahjong,memory:window.PicturePairs,golf:window.LagoonGolf};
   const sheet = el('game-sheet'), picker = el('stage-picker');
   let prize=null;
   let kind, game, run, index, mode='closed', width, height, last, frame, pointer;
@@ -15,6 +15,11 @@
   }
   const record = i => saves[kind+i];
   const stars = n => '★'.repeat(n)+'☆'.repeat(3-n);
+  const THEMES = {mahjong:['jade','gold','ice','bamboo','moon'],golf:['lagoon','desert','winter','jungle','space'],memory:['reef','dune','frost','canopy','orbit']};
+  function theme(){
+    const w=run?.chapter;if(!w||!THEMES[kind])return null;
+    const i=game.chapters.indexOf(w);return i<0?null:kind+'-'+THEMES[kind][i];
+  }
 
   function tone(hz, seconds=.12) {
     if (!sound || !audio) return;
@@ -31,14 +36,10 @@
     if (!Audio) return;
     audio ||= new Audio();
     audio.resume();
-    if(!motor){
-      const osc=audio.createOscillator(),gain=audio.createGain(),filter=audio.createBiquadFilter();
-      osc.type='sawtooth';gain.gain.value=0;filter.frequency.value=230;
-      osc.connect(filter).connect(gain).connect(audio.destination);osc.start();
-      motor={osc,gain};
-    }
     sound = !sound;
-    if(!sound)motor.gain.gain.value=0;
+    try{localStorage.setItem('sp-game-sound',sound?'1':'0')}catch{}
+    window.gameMusic?.enable(sound,audio);
+    if(sound)window.gameMusic?.play(theme());
     el('sound-game').textContent = sound?'Ton an':'Ton aus';
     tone(620);
   };
@@ -184,12 +185,12 @@
     firstResult=null;
     prize=null;
     newRun();
-    if(kind==='drive')loadArt(['sunset','peaks','neon'][index%3]);
     el('versus').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j===Number(duel)));
     const best = record(i);
     const name = game.levels[i];
 
     const world=run.chapter;
+    if(sound)window.gameMusic?.play(theme());
     const caption=world?world.name+' · '+world.difficulty+' · '+run.number+' / '+world.count:
       game.name+' · '+(i+1)+' / '+game.levels.length;
     for(const property of ['--surface','--tint'])arena.style.removeProperty(property);
@@ -335,6 +336,7 @@
     cancelInput();
     if(motor)motor.gain.gain.setTargetAtTime(0,audio.currentTime,.025);
     mode='closed';
+    window.gameMusic?.stop();
     arena.hidden = true;
     renderCovers();
     document.body.classList.remove('playing');
@@ -363,7 +365,7 @@
     if(art[name])return;
     const img=art[name]=new Image();
     img.onload=()=>{
-      if(['sunset','lagoon','reef'].includes(name))renderCovers();
+      if(['lagoon','reef'].includes(name))renderCovers();
       if(mode!=='closed'&&mode!=='active')paint();
     };
     img.src='art/'+name+'.jpg';
@@ -377,7 +379,7 @@
     script.src=document.querySelector('script[src^="'+id+'.js"]').src;
     script.onload=script.onerror=()=>{
       button.disabled=false;
-      games[id]={mahjong:window.JadeMahjong,memory:window.PicturePairs,drive:window.SunsetSprint,golf:window.LagoonGolf}[id];
+      games[id]={mahjong:window.JadeMahjong,memory:window.PicturePairs,golf:window.LagoonGolf}[id];
       renderCovers();
       if(openOnSuccess&&games[id]&&mode==='closed'&&button.offsetWidth)button.click();
     };
@@ -387,7 +389,7 @@
     if(covers)return;
     covers=true;
     renderCovers();
-    loadArt('sunset');loadArt('lagoon');loadArt('reef');
+    loadArt('lagoon');loadArt('reef');
     document.querySelectorAll('[data-open]').forEach(button=>recover(button,false));
   };
   document.querySelectorAll('[data-open]').forEach(button=>{
